@@ -16,7 +16,7 @@ You are installing this application for a forum moderator who is probably not te
 
 ### Step 0. Check the machine
 
-Confirm `git`, `node` (version 20 or newer) and `npm` are installed. If one is missing, tell the user what to install and stop. `psql` is useful but optional.
+Confirm `git`, `node` (version 20 or newer), `npm`, `curl` and `openssl` are installed. If one is missing, tell the user what to install and stop. `psql` is needed in Step 6; if it is missing, use any Postgres client library from Node instead (for example the `postgres` package in a scratch folder outside the repository), never the Supabase SQL editor for the whole file.
 
 ### Step 1. ASK for the forum's details
 
@@ -31,7 +31,7 @@ Ask for all of these in one message, offering the example as a suggestion where 
 | Dues per forum meeting, a whole number | 250 | `__DUES_PER_FORUM__` |
 | Late fine and absence fine, whole numbers | 50 and 250 (suggest a fifth of dues and the full dues) | `__FINE_LATE__`, `__FINE_ABSENT__` |
 | Time zone (offer the IANA name you think fits) | Europe/Lisbon | `__TIME_ZONE__` |
-| Moderator's name and email | (theirs) | first admin |
+| Moderator's name and email | (theirs) | first admin, `FORUM_MODERATOR_NAME`, `FORUM_CONTACT_EMAIL` |
 | Website address, or "none yet" | https://nightowls.example.com | `__SITE_URL__`, `NEXT_PUBLIC_SITE_URL` |
 
 Also ask:
@@ -45,23 +45,26 @@ Before anything is created, ask the user to confirm that **two-factor sign-in is
 
 ### Step 3. Get the code
 
-Ask the user to click **Use this template** on the Forum Manager GitHub page to create their own **private** repository, then clone it and work inside it. Run `npm ci`.
+Ask the user to click **Use this template** on the Forum Manager GitHub page and create their own **private** repository (Include all branches: off). Clone it and work inside it. Confirm `.env.example` is there (`ls -a`); if it is missing, stop: the copy is incomplete. Run `npm ci`.
 
 ### Step 4. ASK the user to create a Supabase project
 
-Have them create a new project at supabase.com: any name, the region agreed in Step 1, and a strong database password that they save in their password manager. Then ask them to paste, from Project Settings:
+Have them create a new project at supabase.com: any name, the region agreed in Step 1, and a strong database password that they save in their password manager.
 
-- Project URL
-- Publishable (anon) key
-- Secret (service role) key
-- Database password
-- The **Session pooler** connection string (Connect > Session pooler)
+Secrets never go through this chat. Copy `.env.example` to `.env.local` yourself (confirm with `git check-ignore .env.local` that git ignores it), then ask the user to open `.env.local` in a text editor and paste in, from the Supabase dashboard:
+
+- `NEXT_PUBLIC_SUPABASE_URL`: Project Settings > Data API > Project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Project Settings > API Keys > the `anon` key
+- `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key on the same page
+- `SUPABASE_DB_PASSWORD`: the database password (uncomment the line)
+
+Ask them to paste here only the **Session pooler** connection string (Connect > Session pooler), which has no password in it. Its host differs between projects (`aws-0-…` or `aws-1-…`), so use it exactly as shown, never a guessed one. Then check, without printing any value, that the four lines are filled: `grep -cE '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_DB_PASSWORD)=.+' .env.local` must print 4.
 
 ### Step 5. Write `.env.local` and fill in the placeholders
 
-1. Copy `.env.example` to `.env.local`. Fill in the Supabase values and `NEXT_PUBLIC_SITE_URL` (if the user has no address yet, use `https://<forum-slug>.vercel.app` and update it after Step 8). Generate `CRON_SECRET` with `openssl rand -hex 32`. Generate a `SIGNUP_ACCESS_CODE` of three short words joined by dashes. Put the database password in `SUPABASE_DB_PASSWORD`. Leave the optional sections commented out.
+1. In `.env.local`, fill in `NEXT_PUBLIC_SITE_URL` (if the user has no address yet, use `https://<forum-slug>.vercel.app`, pick the Vercel project name to match in Step 8, and update it after Step 8 if Vercel gives a different address). Generate `CRON_SECRET` with `openssl rand -hex 32` and a `SIGNUP_ACCESS_CODE` of three short words joined by dashes, writing both straight into the file without printing them. Set `FORUM_MODERATOR_NAME` and `FORUM_CONTACT_EMAIL` to the moderator's name and email: the privacy, terms and support pages show them. Leave the optional sections commented out.
 2. If the user gave you their own constitution, replace the table in `docs/starter/constitution.md` with your rewrite (it may use the same `__…__` placeholders), then run `bash scripts/make-starter.sh` to rebuild `supabase/starter.sql` from it.
-3. Replace every `__…__` placeholder in `supabase/schema.sql` and `supabase/starter.sql` with the Step 1 values.
+3. Replace every `__…__` placeholder in `supabase/schema.sql` and `supabase/starter.sql` with the Step 1 values. Commit the filled files to the forum's own private repository; they are its record of what was installed.
    - In `schema.sql` the values sit inside single quotes: double any apostrophe (`The Founders'' Forum`).
    - In `starter.sql` the values sit inside `$md$` quotes: use them exactly as given, no escaping.
 4. Confirm with `grep -c "__[A-Z_]*__" supabase/schema.sql supabase/starter.sql` that both files report 0.
@@ -69,7 +72,7 @@ Have them create a new project at supabase.com: any name, the region agreed in S
 
 ### Step 6. Create the database
 
-1. Apply `supabase/schema.sql`, then `supabase/starter.sql`, to the new project as the `postgres` user over the Session pooler connection (port 5432, SSL required), using `psql` if present or any Postgres client library otherwise. Run each file as a single transaction (`psql -v ON_ERROR_STOP=1 --single-transaction -f …`) and stop on the first error.
+1. Apply `supabase/schema.sql`, then `supabase/starter.sql`, to the new project over the Session pooler connection from Step 4 (user `postgres.<project-ref>`, port 5432, SSL required), with the password from `SUPABASE_DB_PASSWORD` passed in the environment (`PGPASSWORD`), never on the command line. Use `psql` if present or any Postgres client library otherwise. Run each file as a single transaction (`psql -v ON_ERROR_STOP=1 --single-transaction -f …`) and stop on the first error. Two notices that `pgcrypto` and `uuid-ossp` already exist are normal.
 2. Verify:
 
 ```sql
@@ -91,19 +94,26 @@ select has_function_privilege('authenticated', 'public.book_checkin_fine(uuid,uu
 
 If any privilege line returns true, stop: `schema.sql` was applied without its `REVOKE ALL ... FROM anon, authenticated` block. Do not go live.
 
-3. In Supabase under **Authentication > URL Configuration**, set the Site URL to the site address and add `<site>/**` and `http://localhost:3000/**` as redirect URLs.
+3. Configure Supabase Authentication (dashboard, or the Management API `PATCH /v1/projects/<ref>/config/auth` if the user has given you an access token):
+   - **Sign In / Providers > Allow new users to sign up: off.** Members join only through the app's sign-up code, which creates their account on the server; with public sign-ups on, anyone holding the public anon key could create an account without the code.
+   - **URL Configuration:** Site URL = the site address; redirect URLs `<site>/**` and, for Step 7 only, `http://localhost:3000/**`.
+   - **Passkeys** (the landing page offers "Sign in with passkey"): turn on, with relying party ID = the site's host name (for example `nightowls.example.com`, no `https://`), display name = the forum name, origin = the site address.
+   - **OAuth Server** (members' own AI assistants connect through it): turn on, authorization path `/oauth/consent`, and allow dynamic client registration.
+   - Leave email confirmation on. Supabase's built-in email sender allows only a few emails an hour (password resets); for more, add the forum's own SMTP under Authentication > Emails.
+
+   Check that public sign-up is refused: `curl -s -o /dev/null -w '%{http_code}\n' "$NEXT_PUBLIC_SUPABASE_URL/auth/v1/signup" -H "apikey: <anon key>" -H 'Content-Type: application/json' -d '{"email":"probe@example.com","password":"probe-password-1"}'` must print 422 (read the key from `.env.local` into a variable; do not echo it).
 
 ### Step 7. Run it locally and check
 
-Run `npm run typecheck`, `npm run build`, then `npm run dev`. Open `http://localhost:3000` and confirm the home page loads without an error. Fix anything that fails before moving on. An empty forum is correct; a crash is not.
+Run `npm run typecheck`, `npm run build`, then `npm run dev`. Open `http://localhost:3000` and confirm the home page loads without an error. Fix anything that fails before moving on. An empty forum is correct; a crash is not. Then remove `http://localhost:3000/**` from the Supabase redirect URLs.
 
 ### Step 8. ASK before going live on Vercel
 
-Ask the user whether to go live now. If yes: push the repository to their private GitHub repository, have them import it at vercel.com/new, and add every filled-in line of `.env.local` **except `SUPABASE_DB_PASSWORD`** as a Vercel environment variable. From then on every push to `main` deploys automatically; never deploy from the command line. If the site address changed, update `NEXT_PUBLIC_SITE_URL` in both places, the site address in the app's forum settings, and the Supabase URL Configuration.
+Ask the user whether to go live now. If yes: push the repository to their private GitHub repository and have them import it at vercel.com/new (the free Hobby plan is enough). Before the first deployment finishes, add every filled-in line of `.env.local` **except `SUPABASE_DB_PASSWORD`** as a Vercel environment variable for **Production only**, marked Sensitive (with the Vercel CLI: `printf '%s' "$value" | vercel env add NAME production`, reading each value from the file so it is never printed). Preview deployments get no secrets; leave Vercel's Deployment Protection on for them. Variables starting with `NEXT_PUBLIC_`, and the moderator's name and email on the legal pages, are built into the site, so after any change push a commit to `main` to rebuild. From then on every push to `main` deploys automatically; never deploy from the command line. If the site address changed, update `NEXT_PUBLIC_SITE_URL` in both places, the site address in the app's forum settings, and the Supabase URL Configuration and passkey settings.
 
 ### Step 9. Make the moderator the first admin
 
-Tell the moderator the sign-up code **privately** and ask them to create their account on the live site. Then run:
+Tell the moderator the sign-up code **privately** and ask them to create their account on the live site with **Have an access code? Join** (this works with public sign-ups off). Then run:
 
 ```sql
 update public.profiles
@@ -111,7 +121,7 @@ update public.profiles
  where lower(email) = lower('<moderator email>');
 ```
 
-Confirm it updated one row. Do not choose or handle a password for them.
+Confirm it updated one row. Do not choose or handle a password for them. At their next page the app asks them to sign the starter constitution; that is expected.
 
 ### Step 10. ASK the user to confirm the security checklist
 
@@ -120,6 +130,8 @@ Show this list and ask them to confirm each item:
 - [ ] Two-factor sign-in is on for GitHub, Supabase and Vercel, for everyone with access.
 - [ ] The database is in the region nearest the forum (or where members' law requires).
 - [ ] The GitHub repository is private.
+- [ ] Public sign-ups are off in Supabase (Step 6.3), and `localhost` is no longer a redirect URL.
+- [ ] Vercel holds the secrets for Production only, and the database password is not in Vercel.
 - [ ] The sign-up code will be shared with each member privately, never in a group chat, and changed (in Vercel, `SIGNUP_ACCESS_CODE`) once everyone has joined.
 - [ ] Only the moderator is an admin. When a member leaves, an admin sets their leaving date in the app the same day.
 - [ ] The database password is in a password manager and nowhere else.
@@ -130,7 +142,7 @@ List these and set up only what the user asks for. Each is switched on by uncomm
 
 | Feature | Needs |
 | --- | --- |
-| Ask AI and the AI assistant | An Anthropic API key (`ANTHROPIC_API_KEY`). The Anthropic API does not train on your data. |
+| Ask AI and the AI assistant | An Anthropic API key (`ANTHROPIC_API_KEY`), from a workspace with a monthly spending limit the forum is happy with. The Anthropic API does not train on your data. |
 | Email notices | A Resend account and a verified sending domain (`RESEND_API_KEY`, `EMAIL_FROM`) |
 | WHOOP health track | A WHOOP developer app; set the `WHOOP_*` values and register `<site>/api/whoop/callback` |
 
@@ -154,5 +166,6 @@ Finish with a short summary: the live address, the moderator's login email, the 
 - `supabase/starter.sql`: starter content only: the constitution as version 1, the forum protocol page, dues and a first season
 - `docs/starter/`: the starter constitution and forum protocol as Markdown
 - `supabase/tests/`: the access (leak) tests
+- `demo/`: the public demo's fictional forum and its reset script. Only for the demo; it refuses to run anywhere else
 
 No member, meeting, message, kitty or signature data from any forum is included.
