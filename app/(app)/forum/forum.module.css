@@ -1,0 +1,33 @@
+/* Forum section: agendas, agenda detail, dates, library. */
+.lead { margin-bottom: var(--sp-12); }
+.detailHead { margin-bottom: var(--sp-16); }
+.detailHead h2 { font-family: var(--font-display-stack); font-stretch: var(--display-width); font-size: var(--fs-recap); font-weight: 900;
+  line-height: .9; text-transform: uppercase; letter-spacing: normal; color: var(--ink); margin-top: var(--sp-8); }
+.files { margin-top: var(--sp-8); }
+.actions { margin-top: var(--sp-16); }
+.next b { display: block; font-family: var(--font-display-stack); font-stretch: var(--display-width); font-size: var(--fs-date); font-weight: 900;
+  line-height: .95; text-transform: uppercase; color: var(--ink); }
+.next span { color: var(--muted); font-size: var(--fs-md); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-16); align-items: start; }
+@media (max-width: 767px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.grid :global(.zone-card) { margin-bottom: 0; }
+.grid > :global(.zone-card) { border-top: 0; padding-top: 0; }
+.below { margin-top: var(--sp-12); }
+.tight { margin-top: var(--sp-8); }
+.search { margin-bottom: var(--sp-12); }
+.search :global(.field) { background: transparent; border: 0; border-bottom: var(--hair) solid var(--line); border-radius: 0; padding-left: 0; }
+.search :global(.field):focus { box-shadow: none; border-bottom-color: var(--blue); }
+.agenda { max-width: var(--read-w); }
+.label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin: var(--sp-24) 0 var(--sp-10); }
+.upcoming .label { margin-top: var(--sp-8); }
+.dates { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--date-tile), 1fr)); gap: var(--hair); background: var(--line-soft);
+  border: var(--hair) solid var(--line-soft); }
+.date { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-14) var(--sp-16); background: var(--bg); text-decoration: none; height: 100%;
+  transition: background .15s; }
+.date:hover { background: var(--bg-2); }
+.date span { font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.date b { font-family: var(--font-display-stack); font-stretch: var(--display-width); font-weight: 900; font-size: var(--fs-date); line-height: 1;
+  text-transform: uppercase; color: var(--ink); }
+.date small { font-size: var(--fs-sm); color: var(--muted); }
+.nextDate span { color: var(--red); }
+.nextDate b { color: var(--amber); }

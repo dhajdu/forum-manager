@@ -1,0 +1,27 @@
+# deps / build
+node_modules/
+.next/
+out/
+.vercel
+
+# env & secrets
+.env.local
+.env*.local
+.env.production
+
+# private data — real WHOOP/journal exports, kept locally as test fixtures only
+whoop-analysis/
+
+# os / editor
+.DS_Store
+next-env.d.ts
+*.log
+
+*.tsbuildinfo
+supabase/.temp/
+supabase/.branches/
+.env*
+
+# Forum Manager package
+!.env.example
+PACKAGE_REPORT.txt

@@ -1,0 +1,13 @@
+{
+  "regions": ["sin1"],
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)mobile' ':(exclude).github/workflows/eas-*.yml'",
+  "headers": [
+    { "source": "/.well-known/apple-app-site-association", "headers": [{ "key": "Content-Type", "value": "application/json" }] }
+  ],
+  "crons": [
+    { "path": "/api/cron/daily", "schedule": "0 1 * * 1" },
+    { "path": "/api/cron/chronicler", "schedule": "0 10 1 * *" },
+    { "path": "/api/cron/whoop", "schedule": "15 2 * * *" },
+    { "path": "/api/cron/gallery-cleanup", "schedule": "30 20 * * *" }
+  ]
+}

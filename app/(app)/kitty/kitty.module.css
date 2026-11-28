@@ -1,0 +1,57 @@
+/* Kitty: balance and dues up top, ledger and the add form side by side. */
+.label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-48); align-items: end; padding-bottom: var(--sp-32);
+  border-bottom: var(--hair) solid var(--line-soft); margin-bottom: var(--sp-32); }
+.balance { display: flex; flex-direction: column; gap: var(--sp-4); }
+.balance b { font-family: var(--font-display-stack); font-stretch: var(--display-width); font-weight: 900; font-size: var(--fs-hero); line-height: .9;
+  color: var(--amber); text-shadow: 0 0 40px rgba(245, 165, 36, .35); }
+.balance small { color: var(--muted); font-size: var(--fs-sm); }
+.holder { margin-top: var(--sp-8); color: var(--ink-soft); font-size: var(--fs-md); }
+.holder strong { color: var(--ink); }
+.dues { display: flex; flex-direction: column; gap: var(--sp-10); }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-8); }
+.chips li { padding: var(--sp-6) var(--sp-12); border: var(--hair) solid var(--line); font-size: var(--fs-sm); font-weight: 600; }
+.chips .paid { color: var(--ink); border-color: var(--amber); box-shadow: inset 0 0 0 var(--hair) var(--amber); }
+.paid span { color: var(--amber); }
+.owed { color: var(--muted); }
+
+.ledgerHead { display: flex; align-items: baseline; gap: var(--sp-16); flex-wrap: wrap; margin-bottom: var(--sp-12); }
+.ledgerHead :global(.btn) { margin-left: auto; }
+
+/* The ledger as a sheet: gridlines, numbers right-aligned, a running balance, totals at the foot. */
+.sheetWrap { margin-bottom: var(--sp-48); }
+.scroller { overflow-x: auto; border: var(--hair) solid var(--line); }
+.sheet { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.sheet th, .sheet td { padding: var(--sp-8) var(--sp-12); border-bottom: var(--hair) solid var(--line-soft); border-right: var(--hair) solid var(--line-soft);
+  text-align: left; vertical-align: top; white-space: nowrap; }
+.sheet th:last-child, .sheet td:last-child { border-right: 0; }
+.sheet thead th { position: sticky; top: 0; background: var(--bg-2); font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--track-label);
+  text-transform: uppercase; color: var(--muted); }
+.sheet tbody tr:hover { background: rgba(255, 255, 255, .03); }
+.sheet tfoot td { background: var(--bg-2); font-weight: 800; border-bottom: 0; }
+.sheet .num { text-align: right; }
+.date { color: var(--ink-soft); }
+.sheet .desc { white-space: normal; min-width: var(--sheet-desc-w); }
+.sheet .desc small { display: block; color: var(--muted); font-size: var(--fs-2xs); margin-top: var(--sp-2); }
+.cat { font-size: var(--fs-2xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.catIn { color: var(--amber); }
+.catOut { color: var(--blue); }
+.bal { font-weight: 700; color: var(--ink); }
+.bf td { color: var(--muted); font-style: italic; }
+.in { color: var(--amber); }
+.out { color: var(--blue); }
+.void { background: none; border: 0; color: var(--muted); font-size: var(--fs-xs); cursor: pointer; }
+.void:hover { color: var(--red); }
+.voided td { color: var(--muted); }
+.voided .num, .voided .desc { text-decoration: line-through; }
+
+.add { max-width: var(--read-w); margin-bottom: 0; scroll-margin-top: var(--sp-24); }
+.form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-12); margin: var(--sp-12) 0; }
+.form label { display: flex; flex-direction: column; gap: var(--sp-6); min-width: 0; }
+.form label > span { font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.dir, .full, .note, .amount { grid-column: 1 / -1; }
+.amount :global(.field) { font-family: var(--font-display-stack); font-stretch: var(--display-width); font-weight: 900; font-size: var(--fs-date); }
+
+@media (max-width: 899px) {
+  .top { grid-template-columns: minmax(0, 1fr); gap: var(--sp-32); }
+}
