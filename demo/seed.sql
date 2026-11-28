@@ -182,6 +182,15 @@ insert into dmeet values
   (13, '2026-12-11', 'retreat', '2026-12-13', 'kwame', 'The next chapter', 'To step away for three days and plan the year ahead together',
    'Pine Ridge Lodge', 'Ridge Road, km 14', 'amara', 'kwame', 'Ten years from now',
    array['Where will you be on this weekend in 2036?', 'What do you need from this forum next year?'], 'Bonfire on the last night',
+   null, null, null, null),
+  -- Next year is already planned: hosts, themes, presenters and coaches.
+  (14, '2027-01-14', 'forum', null, 'sofia', 'Fresh starts', 'To set our intentions for 2027 with the new moderator',
+   'Sofia''s studio', '5 Linden Walk', 'leo', 'meilin', 'Stepping back without stepping away',
+   array['What will you stop doing in 2027?', 'Who do you want to be by next December?'], 'Dinner at Lantern House',
+   null, null, null, null),
+  (15, '2027-02-10', 'forum', null, 'rohan', 'Trust', 'To look at where trust is built and broken in our companies and families',
+   'Rohan''s rooftop', '88 Banyan Avenue', 'mateo', 'hana', 'Rebuilding trust with my team after the restructure',
+   array['Who do you trust without question, and why?', 'When did you last say sorry at work?'], 'Barbecue on the roof',
    null, null, null, null);
 
 insert into public.meetings (id, held_on, ends_on, starts_at, place, address, title, kind, status, host_id, theme, after_activity, conversation_starters)
@@ -285,6 +294,7 @@ cross join lateral public.agenda_parts(s.body_md, mt.held_on) p
 where btrim(p.body, E' \n') <> '';
 
 -- ── The constitution: everyone signed version 1 ─────────────────────────────
+update public.constitution_versions set published_at = '2026-01-14 20:45+08', published_by = pg_temp.m('amara') where version = 1;
 insert into public.constitution_signatures (version_id, user_id, typed_name, consent, sha256_shown, ip, user_agent, signed_at)
 select v.id, dm.id, dm.name,
        format('I have read the Constitution of %s (version %s) and I agree to it. I understand that typing my name is my signature.',
@@ -295,12 +305,13 @@ select v.id, dm.id, dm.name,
 from dm cross join public.constitution_versions v where v.version = 1;
 
 -- ── Kitty ────────────────────────────────────────────────────────────────────
--- Dues: 250 per forum, paid each quarter (three forums). Hana from Q3.
+-- Dues: 250 per member for each forum held, booked by the treasurer after the
+-- forum. Hana from her first forum in July.
 insert into public.kitty_entries (entry_on, direction, amount_vnd, category, member_id, meeting_id, note, created_by, created_at)
-select q.on_, 'in', 750, 'dues', dm.id, pg_temp.mid(q.n), 'Dues ' || q.label, pg_temp.m('mateo'), q.on_::timestamptz + interval '20 hours'
-from dm cross join (values ('2026-01-14'::date, 1, 'Q1 2026'), ('2026-04-08', 4, 'Q2 2026'),
-                           ('2026-07-08', 7, 'Q3 2026'), ('2026-10-14', 10, 'Q4 2026')) q(on_, n, label)
-where q.on_ >= dm.joined;
+select d.held_on, 'in', 250, 'dues', dm.id, pg_temp.mid(d.n), null, pg_temp.m('mateo'),
+       d.held_on::timestamptz + interval '14 hours' + row_number() over (partition by d.n order by dm.k) * interval '1 minute'
+from dm cross join dmeet d
+where d.kind = 'forum' and d.held_on < date '2026-11-28' and d.held_on >= dm.joined;
 
 insert into public.kitty_entries (entry_on, direction, amount_vnd, category, member_id, meeting_id, note, created_by, created_at) values
   ('2026-03-11', 'in',   50, 'fine',  pg_temp.m('rohan'),  pg_temp.mid(3),  'Late arrival',                     pg_temp.m('mateo'), '2026-03-11 21:30+08'),
@@ -357,6 +368,10 @@ order by w.on_;
 
 insert into public.goal_progress (goal_id, progress, status, note, created_at)
 select gid, least(100, round(vals[4] / target * 100))::int, 'on_track', 'End of October', '2026-10-31 18:00+08' from dgoal where vals[4] is not null;
+
+insert into public.personal_goals (user_id, title, unit, target_value, current_value, season_id, created_at) values
+  (pg_temp.m('leo'), 'Phone-free dinners at home', 'dinners', 40, 29, (select id from public.seasons where slug = '2026-q4'), '2026-10-02 09:10+08'),
+  (pg_temp.m('leo'), 'Morning swims', 'swims', 24, 15, (select id from public.seasons where slug = '2026-q4'), '2026-10-02 09:12+08');
 
 -- ── Chat ─────────────────────────────────────────────────────────────────────
 create temp table dmsg (n int primary key, k text, reply int, at timestamptz, body text) on commit drop;

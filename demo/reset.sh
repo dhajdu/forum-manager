@@ -51,7 +51,9 @@ drop trigger if exists demo_lock on auth.users;
 SQL
 
 # 2. The eight fictional sign-ins, with fixed ids. Only Leo's password is known
-#    (the shared demo sign-in); the others get a new random one on every reset.
+#    (the shared demo sign-in); the others get a random one when created. A
+#    password change signs that account out everywhere, so existing sign-ins
+#    keep theirs, and Leo's is only reset when it no longer works.
 MEMBERS=(
   "0a1e0000-0000-4000-8000-000000000001|amara.okafor@example.com|Amara Okafor"
   "0a1e0000-0000-4000-8000-000000000002|mateo.reyes@example.com|Mateo Reyes"
@@ -66,12 +68,18 @@ api() { # api <method> <path> [json]
   curl -sS -o /dev/null -w '%{http_code}' -X "$1" "$URL/auth/v1/admin/$2" \
     -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" ${3:+--data "$3"}
 }
+json() { ID="$1" EMAIL="$2" NAME="$3" PW="${4:-}" python3 -c 'import json,os
+b={"id":os.environ["ID"],"email":os.environ["EMAIL"],"email_confirm":True,"user_metadata":{"full_name":os.environ["NAME"]}}
+if os.environ["PW"]: b["password"]=os.environ["PW"]
+print(json.dumps(b))'; }
+DEMO_WORKS="$(curl -sS -o /dev/null -w '%{http_code}' "$URL/auth/v1/token?grant_type=password" -H "apikey: $KEY" \
+  -H "Content-Type: application/json" --data "$(EMAIL="$DEMO_EMAIL" PW="$DEMO_PASSWORD" python3 -c 'import json,os; print(json.dumps({"email":os.environ["EMAIL"],"password":os.environ["PW"]}))')")"
 for m in "${MEMBERS[@]}"; do
   IFS='|' read -r id email name <<< "$m"
   if [ "$id" = "0a1e0000-0000-4000-8000-000000000007" ]; then pw="$DEMO_PASSWORD"; else pw="$(openssl rand -base64 24)"; fi
-  body="$(ID="$id" EMAIL="$email" NAME="$name" PW="$pw" python3 -c 'import json,os; print(json.dumps({"id":os.environ["ID"],"email":os.environ["EMAIL"],"password":os.environ["PW"],"email_confirm":True,"user_metadata":{"full_name":os.environ["NAME"]}}))')"
-  code="$(api PUT "users/$id" "$body")"
-  [ "$code" = 200 ] || code="$(api POST users "$body")"
+  keep=""; [ "$id" = "0a1e0000-0000-4000-8000-000000000007" ] && [ "$DEMO_WORKS" != 200 ] && keep="$pw"
+  code="$(api PUT "users/$id" "$(json "$id" "$email" "$name" "$keep")")"
+  [ "$code" = 200 ] || code="$(api POST users "$(json "$id" "$email" "$name" "$pw")")"
   [ "$code" = 200 ] || fail "could not set the sign-in for $name (HTTP $code)"
 done
 echo "1/2 sign-ins ready"
