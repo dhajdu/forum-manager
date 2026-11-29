@@ -1,4 +1,5 @@
-// Pure parts of app/_data/kitty.ts, copied for the app. Keep the two in step.
+// The kitty's pure parts and money in the forum's currency, shared by the website
+// (app/_data/kitty.ts) and mobile/.
 export type KittyCategory = "dues" | "fine" | "penalty" | "retreat" | "forum_away" | "after_forum" | "space_rental" | "other";
 export type KittyEntry = {
   id: string;
@@ -29,27 +30,65 @@ export const CATEGORY_LABEL: Record<KittyCategory, string> = {
 export const IN_CATEGORIES: KittyCategory[] = ["dues", "fine", "penalty", "other"];
 export const OUT_CATEGORIES: KittyCategory[] = ["after_forum", "space_rental", "forum_away", "retreat", "other"];
 
-/** "12.5M" / "750k" / "2,500,000" for VND amounts. */
-export function vndShort(n: number): string {
-  const a = Math.abs(n);
-  const sign = n < 0 ? "−" : "";
-  if (a >= 1_000_000) return `${sign}${Number((a / 1_000_000).toFixed(a % 100_000 ? 2 : 1))}M`;
-  if (a >= 1_000) return `${sign}${Number((a / 1_000).toFixed(a % 1_000 ? 1 : 0))}k`;
-  return `${sign}${a}`;
-}
-export const vndFull = (n: number) => `${n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("en-US")} VND`;
+// Money in the forum's currency (forum_settings.currency). Amounts are whole
+// units of that currency (the ledger column is a bigint). VND keeps its M/k
+// shorthand ("2.5M", "750k"); other currencies use Intl ("$1,250").
 
-/** "2.5M", "2,500,000", "750k" → 2500000 / 750000. Null if it is not a positive amount. */
-export function parseVnd(input: string): number | null {
-  const s = input.trim().toLowerCase().replace(/vnd|₫|đ|\s/g, "");
-  const m = s.match(/^(\d+(?:[.,]\d+)?)(m|k|tr)?$/);
+const sign = (n: number) => (n < 0 ? "−" : "");
+const isVnd = (currency: string) => currency.toUpperCase() === "VND";
+
+/** "₫" for VND, else the Intl symbol ("$", "€", "SGD"); the code if Intl doesn't know it. */
+export function currencySymbol(currency: string): string {
+  if (isVnd(currency)) return "₫";
+  try {
+    const p = new Intl.NumberFormat("en-US", { style: "currency", currency }).formatToParts(0);
+    return p.find((x) => x.type === "currency")?.value ?? currency;
+  } catch {
+    return currency;
+  }
+}
+
+/** Compact number, no symbol: VND "12.5M" / "750k"; others "1,250". Also the kitty form's default amount. */
+export function moneyShort(n: number, currency: string): string {
+  const a = Math.abs(n);
+  if (!isVnd(currency)) return `${sign(n)}${a.toLocaleString("en-US")}`;
+  if (a >= 1_000_000) return `${sign(n)}${Number((a / 1_000_000).toFixed(a % 100_000 ? 2 : 1))}M`;
+  if (a >= 1_000) return `${sign(n)}${Number((a / 1_000).toFixed(a % 1_000 ? 1 : 0))}k`;
+  return `${sign(n)}${a}`;
+}
+
+/** Compact with the currency's symbol: VND "12.5M ₫"; USD "$1,250"; EUR "€1,250". */
+export function moneyLabel(n: number, currency: string): string {
+  if (isVnd(currency)) return `${moneyShort(n, currency)} ₫`;
+  const s = currencySymbol(currency);
+  return s.length === 1 ? `${sign(n)}${s}${moneyShort(Math.abs(n), currency)}` : `${moneyShort(n, currency)} ${s}`;
+}
+
+/** Every digit and the code: "2,500,000 VND" / "1,250 USD". */
+export const moneyFull = (n: number, currency: string) => `${sign(n)}${Math.abs(n).toLocaleString("en-US")} ${currency.toUpperCase()}`;
+
+/** Every digit, no code: "2,500,000". */
+export const moneyDigits = (n: number) => `${sign(n)}${Math.abs(n).toLocaleString("en-US")}`;
+
+/**
+ * "2.5M", "2,500,000", "750k", "$250", "250 USD" → a whole amount. Null if it is
+ * not a positive whole amount. VND also reads "2.500.000" and "2tr".
+ */
+export function parseMoney(input: string, currency: string): number | null {
+  const code = currency.toLowerCase();
+  const s = input
+    .trim()
+    .toLowerCase()
+    .replace(new RegExp(`${code}|₫|đ|\\s`, "g"), "")
+    .replace(/^[^\d.,]+/, "");
+  const vnd = isVnd(currency);
+  const m = s.match(vnd ? /^(\d+(?:[.,]\d+)?)(m|k|tr)?$/ : /^(\d+(?:\.\d+)?)(m|k)?$/);
   if (m && m[2]) {
     const v = Number(m[1].replace(",", "."));
     return Math.round(v * (m[2] === "k" ? 1_000 : 1_000_000)) || null;
   }
-  const digits = s.replace(/[.,]/g, "");
+  const digits = vnd ? s.replace(/[.,]/g, "") : s.replace(/,/g, "");
   if (!/^\d+$/.test(digits)) return null;
   const v = Number(digits);
   return v > 0 && v < 1e12 ? v : null;
 }
-

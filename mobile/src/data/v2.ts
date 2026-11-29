@@ -2,11 +2,13 @@
 // Rule, as everywhere in this module: nothing here filters by join date, season or audience; RLS does.
 // The one exception mirrors the website exactly: an agenda's running Topics list repeats older
 // forums' items, so visibleParking() drops groups raised before the member's first forum.
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "expo-crypto";
 import { File } from "expo-file-system";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import { today } from "@shared/contest";
 import type { Meeting } from "@shared/forum";
+import { DEFAULT_FORUM_SETTINGS, FORUM_SETTINGS_COLUMNS, fromRow, type ForumSettings, type ForumSettingsRow } from "@shared/forum-settings";
 import type { KittyCategory, KittyEntry } from "@shared/kitty";
 import { agendaTheme, parseRecap, visibleParking, type ParkingGroup, type Recap } from "@shared/recap";
 import type { JournalRow, WhoopDay as BioDay } from "@shared/biometrics";
@@ -14,8 +16,19 @@ import { parseVision, type Vision } from "@shared/vision";
 import { api } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { forum, fx, isDemo, must, uid, wait } from "./core";
+import { forumSettings as fixtureForumSettings } from "./fixtures";
 
-export type { KittyCategory, KittyEntry, ParkingGroup, Recap, Vision };
+export type { ForumSettings, KittyCategory, KittyEntry, ParkingGroup, Recap, Vision };
+
+// ── Forum settings ───────────────────────────────────────
+
+/** The forum_settings row (name, currency, time zone). Like the website, the defaults stand in when it can't be read. */
+export async function forumSettings(): Promise<ForumSettings> {
+  if (isDemo) return wait(fixtureForumSettings);
+  // forum_settings (0033) isn't in shared/database.generated.ts yet, so this read is untyped.
+  const r = await (supabase as unknown as SupabaseClient).from("forum_settings").select(FORUM_SETTINGS_COLUMNS).maybeSingle();
+  return r.error || !r.data ? DEFAULT_FORUM_SETTINGS : fromRow(r.data as ForumSettingsRow);
+}
 
 // ── People ───────────────────────────────────────────────
 
@@ -239,8 +252,9 @@ export async function mustSignConstitution(): Promise<boolean> {
   return (count ?? 0) === 0;
 }
 
-export const consentText = (version: number) =>
-  `I have read the Constitution of ${process.env.EXPO_PUBLIC_FORUM_NAME || "Our Forum"} (version ${version}) and I agree to it. I understand that typing my name is my signature.`;
+/** Same words as the website's consentText (app/_data/constitution.ts). */
+export const consentText = (version: number, forumName: string) =>
+  `I have read the Constitution of ${forumName} (version ${version}) and I agree to it. I understand that typing my name is my signature.`;
 
 export async function signConstitution(typedName: string, sha256: string): Promise<void> {
   await api("POST", "/api/constitution/sign", { typed_name: typedName, sha256 });
@@ -331,7 +345,7 @@ export type KittyState = {
 const KITTY_COLS = "id, entry_on, direction, amount_vnd, category, member_id, meeting_id, note, created_by, created_at, voided_at, voided_by";
 
 export async function kitty(): Promise<KittyState> {
-  if (isDemo) return wait({ balance: 0, treasurer: null, dues: 2_500_000, entries: [], broughtForward: 0, duesFor: null });
+  if (isDemo) return wait({ balance: 0, treasurer: null, dues: 100, entries: [], broughtForward: 0, duesFor: null });
   const [bal, settings, rows, ppl, list, mem] = await Promise.all([
     supabase.rpc("kitty_balance"),
     supabase.from("kitty_settings").select("treasurer_id, dues_vnd").eq("id", true).maybeSingle(),

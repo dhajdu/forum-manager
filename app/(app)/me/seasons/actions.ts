@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getForumContext } from "@/app/_data/context";
 import { createSeason } from "@/app/_data/forum";
-import { parseMoney } from "@/app/_data/kitty";
+import { parseMoney } from "@/shared/kitty";
 import { CHECKIN_RHYTHMS } from "@/lib/goal-points";
 
 export type SeasonFormState = { ok: boolean; error: string | null };

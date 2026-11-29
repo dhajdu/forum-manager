@@ -1,6 +1,6 @@
 import { getForumContext } from "@/app/_data/context";
 import { contestSeason as seasonForToday } from "@/app/_data/season";
-import { moneyShort } from "@/app/_data/kitty";
+import { moneyShort } from "@/shared/kitty";
 import { rulesOf } from "@/lib/goal-points";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";

@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/supabase/session";
 import { getForumContext } from "@/app/_data/context";
 import { listSeasons } from "@/app/_data/forum";
-import { moneyShort } from "@/app/_data/kitty";
+import { moneyShort } from "@/shared/kitty";
 import { contestName, seasonForDay } from "@/lib/contest";
 import { contestTracks, periodWord, rhythmLabel, rulesOf } from "@/lib/goal-points";
 import { getStandings } from "@/lib/standings";

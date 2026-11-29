@@ -3,11 +3,12 @@ import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { today } from "@shared/contest";
 import { meetingTitle } from "@shared/forum";
-import { CATEGORY_LABEL, IN_CATEGORIES, OUT_CATEGORIES, parseVnd, vndFull, vndShort, type KittyCategory } from "@shared/kitty";
+import { CATEGORY_LABEL, IN_CATEGORIES, OUT_CATEGORIES, type KittyCategory } from "@shared/kitty";
 import { ForumScreen } from "@/components/ForumScreen";
 import { Picker } from "@/components/Picker";
 import { Banner, Button, Display, Eyebrow, Field, Loading, Row, Seg, Small } from "@/components/ui";
 import * as data from "@/data";
+import { useMoney } from "@/lib/forum";
 
 import { short } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
@@ -16,6 +17,7 @@ import { color, font, fs, radius, space } from "@/theme/tokens";
 // /forum/kitty — the forum's own ledger, all year. Any member can add or void a line; voided lines
 // stay, struck through. Lines from before the member's first forum fold into "Brought forward".
 export default function Kitty() {
+  const money = useMoney();
   const { data: d, error, loading, reload } = useLoad(async () => {
     const [k, ppl, list, me] = await Promise.all([data.kitty(), data.people(), data.forums(), data.myProfile()]);
     return { k, ppl, list, me };
@@ -48,9 +50,9 @@ export default function Kitty() {
         <>
           <View style={{ gap: 4 }}>
             <Eyebrow>In the kitty</Eyebrow>
-            <Display size={64}>{`₫${vndShort(k.balance)}`}</Display>
-            <Small>{vndFull(k.balance)}</Small>
-            <Small tone={color.inkSoft}>{k.treasurer ? `Held by ${k.treasurer}, treasurer` : "No treasurer set"} · dues ₫{vndShort(k.dues)} per forum</Small>
+            <Display size={64}>{money.label(k.balance)}</Display>
+            <Small>{money.full(k.balance)}</Small>
+            <Small tone={color.inkSoft}>{k.treasurer ? `Held by ${k.treasurer}, treasurer` : "No treasurer set"} · dues {money.label(k.dues)} per forum</Small>
           </View>
           {k.duesFor ? (
             <View style={{ gap: 6 }}>
@@ -68,7 +70,7 @@ export default function Kitty() {
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
             <View>
               <Eyebrow>{`Ledger · ${k.entries.length} lines`}</Eyebrow>
-              <Small>In ₫{vndShort(totalIn)} · out ₫{vndShort(totalOut)}</Small>
+              <Small>In {money.label(totalIn)} · out {money.label(totalOut)}</Small>
             </View>
             <Button small label="+ Add a line" onPress={() => setAdding(true)} />
           </View>
@@ -85,9 +87,9 @@ export default function Kitty() {
                     <View style={{ alignItems: "flex-end" }}>
                       <Text style={{ color: dead ? color.muted : e.direction === "in" ? color.green : color.red, fontFamily: font.bold, fontSize: fs.md, fontVariant: ["tabular-nums"] }}>
                         {e.direction === "in" ? "+" : "−"}
-                        {vndShort(e.amount_vnd)}
+                        {money.short(e.amount_vnd)}
                       </Text>
-                      <Small>{vndShort(e.running)}</Small>
+                      <Small>{money.short(e.running)}</Small>
                     </View>
                   }
                   onLongPress={dead ? undefined : () => setVoiding(e.id)}
@@ -101,7 +103,7 @@ export default function Kitty() {
               </View>
             );
           })}
-          {k.broughtForward ? <Row title="Brought forward from before your first forum" right={vndShort(k.broughtForward)} /> : null}
+          {k.broughtForward ? <Row title="Brought forward from before your first forum" right={money.short(k.broughtForward)} /> : null}
           <Small>Press and hold a line to void it.</Small>
           {adding ? (
             <AddLine
@@ -123,8 +125,9 @@ export default function Kitty() {
 
 function AddLine({ dues, forums, people, meId, onClose }: { dues: number; forums: data.ForumListItem[]; people: data.Person[]; meId: string; onClose: (changed: boolean) => void }) {
   const insets = useSafeAreaInsets();
+  const money = useMoney();
   const [dir, setDir] = useState<"in" | "out">("in");
-  const [amount, setAmount] = useState(vndShort(dues));
+  const [amount, setAmount] = useState(money.short(dues));
   const [cat, setCat] = useState<KittyCategory>("dues");
   const [member, setMember] = useState<string>(meId);
   const [meeting, setMeeting] = useState<string>(forums[0]?.id ?? "none");
@@ -132,7 +135,7 @@ function AddLine({ dues, forums, people, meId, onClose }: { dues: number; forums
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const cats = dir === "in" ? IN_CATEGORIES : OUT_CATEGORIES;
-  const value = parseVnd(amount);
+  const value = money.parse(amount);
   const ok = value != null && (dir === "in" || note.trim().length > 0);
 
   async function save() {
@@ -173,8 +176,8 @@ function AddLine({ dues, forums, people, meId, onClose }: { dues: number; forums
                 if (v === "out") setAmount("");
               }}
             />
-            <Field label="Amount (2.5M, 750k)" value={amount} onChangeText={setAmount} keyboardType="default" autoCapitalize="none" />
-            {amount && value == null ? <Small tone={color.red}>That amount doesn't read as VND.</Small> : value ? <Small>{vndFull(value)}</Small> : null}
+            <Field label={money.currency === "VND" ? "Amount (2.5M, 750k)" : `Amount (${money.currency})`} value={amount} onChangeText={setAmount} keyboardType="default" autoCapitalize="none" />
+            {amount && value == null ? <Small tone={color.red}>That amount doesn't read as {money.currency}.</Small> : value ? <Small>{money.full(value)}</Small> : null}
             <Eyebrow>Category</Eyebrow>
             <Picker wrap options={cats.map((c) => ({ key: c, label: CATEGORY_LABEL[c] }))} value={cat} onChange={setCat} />
             <Eyebrow>{dir === "in" ? "Paid by" : "Paid to"}</Eyebrow>

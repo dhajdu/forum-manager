@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getForumContext } from "@/app/_data/context";
-import { IN_CATEGORIES, OUT_CATEGORIES, moneyShort, parseMoney, type KittyCategory } from "@/app/_data/kitty";
+import { IN_CATEGORIES, OUT_CATEGORIES, moneyShort, parseMoney, type KittyCategory } from "@/shared/kitty";
 
 export type KittyState = { error: string | null; ok: boolean };
 
