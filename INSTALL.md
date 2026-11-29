@@ -145,6 +145,7 @@ List these and set up only what the user asks for. Each is switched on by uncomm
 | Ask AI and the AI assistant | An Anthropic API key (`ANTHROPIC_API_KEY`), from a workspace with a monthly spending limit the forum is happy with. Anthropic's [commercial terms](https://www.anthropic.com/legal/commercial-terms) say API data isn't used for training. |
 | Email notices | A Resend account and a verified sending domain (`RESEND_API_KEY`, `EMAIL_FROM`) |
 | WHOOP health track | A WHOOP developer app; set the `WHOOP_*` values and register `<site>/api/whoop/callback` |
+| The phone app (iPhone, and Android when the app includes it) | The forum's own Apple developer account (and a Google Play developer account for Android) and an Expo account. Follow **The phone app** below. Members can use the website on any phone without it. |
 
 ### Step 12. Hand over
 
@@ -157,11 +158,27 @@ Finish with a short summary: the live address, the moderator's login email, the 
 
 `DEVELOPERS.md` explains how to change colors, art and code, and how to apply database changes safely.
 
+## The phone app (optional)
+
+The website works on every phone, so the app is optional. It adds push notifications, home-screen widgets and sharing a WHOOP export from the phone. It lives in `mobile/` (Expo, React Native) and is built in Expo's cloud, so nobody needs Xcode or Android Studio. It publishes under the forum's own developer accounts, never someone else's.
+
+Instructions for the AI assistant. Do these only when the user asks for the app, after the website is live.
+
+1. **ASK** the user to sign up for an [Expo](https://expo.dev) account and the [Apple Developer Program](https://developer.apple.com/programs/) (US$99 a year, in the name of the person or company that will own the app). For Android, also a [Google Play developer account](https://play.google.com/console/signup) (US$25 once). Apple's enrolment can take a day or two.
+2. Pick a reverse-domain app ID the forum owns, e.g. `com.nightowlsforum.app`. Replace `com.example.forummanager` with it everywhere it appears: `mobile/app.json`, `mobile/targets/widget/`, `mobile/src/lib/widget.ts` and `public/.well-known/`. In `mobile/app.json`, set `name` to the forum's name and replace `forum.example.com` with the website's domain. In `public/.well-known/apple-app-site-association`, replace `YOUR_TEAM_ID` with the Apple team ID (Apple Developer → Membership).
+3. In `mobile/`, run `npx eas-cli@latest init` while signed in to the forum's Expo account. That adds the Expo owner and project ID to `app.json`. Then run `npx eas-cli@latest update:configure`.
+4. In expo.dev → the project → Environment variables, set the values in `mobile/.env.example` for the `preview` and `production` environments. For local runs, copy that file to `mobile/.env.local`.
+5. In the GitHub repository, add the secret `EXPO_TOKEN` (an Expo robot token). Builds then run from **Actions → EAS mobile → Run workflow**: `build` for a new app binary, `update` for a JavaScript-only fix.
+6. **ASK** the user to set up push. They upload an Apple push key to Expo (expo.dev → project → Credentials). Then set `EXPO_ACCESS_TOKEN` and `MOBILE_APP_SCHEME` in Vercel (see `.env.example`).
+7. For TestFlight and the App Store, the user creates the app in App Store Connect. Fill in `submit.production.ios` in `mobile/eas.json` (`ascAppId`, `appleTeamId`, and the App Store Connect API key's ID and issuer). Store the key itself as the GitHub secret `ASC_API_KEY_P8`, never in the repository. Run the workflow with `build`, profile `production` and `submit` ticked.
+8. Commit the changed files and push. The website redeploys with the app-link files.
+
 ---
 
 ## What is in the box
 
 - `app/`, `components/`, `lib/`, `shared/`: the application
+- `mobile/`: the optional phone app (Expo), and `.github/workflows/eas-mobile.yml`, which builds it in Expo's cloud
 - `supabase/schema.sql`: the full database structure, with row-level security on every table, storage buckets and their access rules
 - `supabase/starter.sql`: starter content only: the constitution as version 1, the forum protocol page, dues and a first season
 - `docs/starter/`: the starter constitution and forum protocol as Markdown
