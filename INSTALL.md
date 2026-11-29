@@ -145,7 +145,7 @@ List these and set up only what the user asks for. Each is switched on by uncomm
 | Ask AI and the AI assistant | An Anthropic API key (`ANTHROPIC_API_KEY`), from a workspace with a monthly spending limit the forum is happy with. Anthropic's [commercial terms](https://www.anthropic.com/legal/commercial-terms) say API data isn't used for training. |
 | Email notices | A Resend account and a verified sending domain (`RESEND_API_KEY`, `EMAIL_FROM`) |
 | WHOOP health track | A WHOOP developer app; set the `WHOOP_*` values and register `<site>/api/whoop/callback` |
-| The phone app (iPhone, and Android when the app includes it) | The forum's own Apple developer account (and a Google Play developer account for Android) and an Expo account. Follow **The phone app** below. Members can use the website on any phone without it. |
+| The phone app (iPhone and Android) | The forum's own Apple developer account (and a Google Play developer account for Android) and an Expo account. Follow **The phone app** below. Members can use the website on any phone without it. |
 
 ### Step 12. Hand over
 
@@ -165,13 +165,14 @@ The website works on every phone, so the app is optional. It adds push notificat
 Instructions for the AI assistant. Do these only when the user asks for the app, after the website is live.
 
 1. **ASK** the user to sign up for an [Expo](https://expo.dev) account and the [Apple Developer Program](https://developer.apple.com/programs/) (US$99 a year, in the name of the person or company that will own the app). For Android, also a [Google Play developer account](https://play.google.com/console/signup) (US$25 once). Apple's enrolment can take a day or two.
-2. Pick a reverse-domain app ID the forum owns, e.g. `com.nightowlsforum.app`. Replace `com.example.forummanager` with it everywhere it appears: `mobile/app.json`, `mobile/targets/widget/`, `mobile/src/lib/widget.ts` and `public/.well-known/`. In `mobile/app.json`, set `name` to the forum's name and replace `forum.example.com` with the website's domain. In `public/.well-known/apple-app-site-association`, replace `YOUR_TEAM_ID` with the Apple team ID (Apple Developer → Membership).
+2. Pick a reverse-domain app ID the forum owns, e.g. `com.nightowlsforum.app`. Replace `com.example.forummanager` with it everywhere it appears: `mobile/app.json`, `mobile/targets/widget/`, `mobile/src/lib/widget.ts` and `public/.well-known/`. In `mobile/app.json`, set `name` to the forum's name and replace `forum.example.com` with the website's domain. Add the Apple team ID (Apple Developer → Membership) as `ios.appleTeamId` in `mobile/app.json`, and put it in place of `YOUR_TEAM_ID` in `public/.well-known/apple-app-site-association`.
 3. In `mobile/`, run `npx eas-cli@latest init` while signed in to the forum's Expo account. That adds the Expo owner and project ID to `app.json`. Then run `npx eas-cli@latest update:configure`.
 4. In expo.dev → the project → Environment variables, set the values in `mobile/.env.example` for the `preview` and `production` environments. For local runs, copy that file to `mobile/.env.local`.
 5. In the GitHub repository, add the secret `EXPO_TOKEN` (an Expo robot token). Builds then run from **Actions → EAS mobile → Run workflow**: `build` for a new app binary, `update` for a JavaScript-only fix.
 6. **ASK** the user to set up push. They upload an Apple push key to Expo (expo.dev → project → Credentials). Then set `EXPO_ACCESS_TOKEN` and `MOBILE_APP_SCHEME` in Vercel (see `.env.example`).
-7. For TestFlight and the App Store, the user creates the app in App Store Connect. Fill in `submit.production.ios` in `mobile/eas.json` (`ascAppId`, `appleTeamId`, and the App Store Connect API key's ID and issuer). Store the key itself as the GitHub secret `ASC_API_KEY_P8`, never in the repository. Run the workflow with `build`, profile `production` and `submit` ticked.
-8. Commit the changed files and push. The website redeploys with the app-link files.
+7. For Android: Android push uses Firebase. The user creates a Firebase project with an Android app under the same app ID, downloads `google-services.json`, and stores it in expo.dev as a secret file variable named `GOOGLE_SERVICES_JSON`. It is never committed; without it Android push stays off. They also upload the Firebase service-account key to Expo (Credentials → Android → FCM V1). Once the first Android build is signed, put the signing certificate's SHA-256 fingerprint (expo.dev → Credentials → Android) in place of `YOUR_SHA256_CERT_FINGERPRINT` in `public/.well-known/assetlinks.json`, so website links open the app.
+8. For TestFlight and the App Store, the user creates the app in App Store Connect. Fill in `submit.production.ios` in `mobile/eas.json` (`ascAppId`, `appleTeamId`, and the App Store Connect API key's ID and issuer). Store the key itself as the GitHub secret `ASC_API_KEY_P8`, never in the repository. Run the workflow with `build`, profile `production` and `submit` ticked.
+9. Commit the changed files and push. The website redeploys with the app-link files.
 
 ---
 
@@ -183,6 +184,6 @@ Instructions for the AI assistant. Do these only when the user asks for the app,
 - `supabase/starter.sql`: starter content only: the constitution as version 1, the forum protocol page, dues and a first season
 - `docs/starter/`: the starter constitution and forum protocol as Markdown
 - `supabase/tests/`: the access (leak) tests
-- `demo/`: the public demo's fictional forum and its reset script. Only for the demo; it refuses to run anywhere else
+- `demo/`: the public demo's fictional forum, its reset script, and `demo/phone/`, the page that frames the phone app's web demo. Only for the demo; the reset script refuses to run anywhere else
 
 No member, meeting, message, kitty or signature data from any forum is included.

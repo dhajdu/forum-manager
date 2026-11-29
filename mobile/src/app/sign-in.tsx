@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { Banner, Button, Display, Eyebrow, Field, PageBanner, Small } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { config, isConfigured } from "@/lib/config";
@@ -35,7 +35,7 @@ export default function SignIn() {
   const ready = email.includes("@") && password.length > 0;
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: color.bg }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: color.bg }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 60 }}>
         <PageBanner image="landing" height={heroH} position="50% 60%">
           <Eyebrow tone={color.inkSoft}>By invitation only</Eyebrow>

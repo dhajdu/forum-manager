@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking } from "react-native";
+import { Linking, Platform } from "react-native";
 import { Banner, Body, Button, Card, Row, Screen, Small } from "@/components/ui";
 import { permissionGranted, registerForPush } from "@/lib/push";
 import { useLoad } from "@/lib/useLoad";
@@ -27,7 +27,7 @@ export default function Notifications() {
     <Screen banner="me" back="Me" title="Alerts">
       <Row title="Notifications" right={on ? "On" : "Off"} />
       {note ? <Banner tone={note.ok ? color.green : color.amber}>{note.text}</Banner> : null}
-      {on ? <Button ghost label="Change in iPhone Settings" onPress={() => Linking.openSettings()} /> : <Button label="Turn on notifications" onPress={turnOn} />}
+      {on ? <Button ghost label={Platform.OS === "android" ? "Change in Settings" : "Change in iPhone Settings"} onPress={() => Linking.openSettings()} /> : <Button label="Turn on notifications" onPress={turnOn} />}
       <Card title="You'll get">
         {KINDS.map((k) => (
           <Row key={k.text} title={k.text} detail={k.to} />

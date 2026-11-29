@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night Owls Forum · phone app demo</title>
+<meta name="description" content="Tap through the Forum Manager phone app with a made-up forum's sample data.">
+<script>
+  // On a phone, open the app itself, full screen.
+  if (window.matchMedia("(max-width: 600px)").matches) location.replace("/");
+</script>
+<style>
+  :root { --bg: #06080f; --bg-2: #0b1020; --ink: #e8ecff; --ink-soft: #cdd5f5; --muted: #8b93b5; --blue: #2f7dff; --red: #ff4326; --line: rgba(238, 241, 255, 0.12); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: radial-gradient(60% 50% at 15% 40%, rgba(255, 67, 38, .18), transparent 70%), radial-gradient(60% 50% at 85% 50%, rgba(47, 125, 255, .22), transparent 70%), var(--bg); color: var(--ink); font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 56px; padding: 32px 16px; flex-wrap: wrap; }
+  .phone { width: 414px; height: 868px; max-height: calc(100vh - 64px); padding: 12px; border-radius: 56px; background: #111526; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 0 2px #1b2035 inset; }
+  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 44px; background: var(--bg); display: block; }
+  .copy { max-width: 340px; }
+  h1 { font-size: 34px; line-height: 1.05; margin: 0 0 12px; letter-spacing: -.01em; }
+  p { color: var(--ink-soft); margin: 0 0 14px; }
+  .note { color: var(--muted); font-size: 13px; }
+  a { color: var(--blue); }
+  .links { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="phone"><iframe src="/" title="Forum Manager phone app demo"></iframe></div>
+  <div class="copy">
+    <h1>The Night Owls Forum, on a phone</h1>
+    <p>The Forum Manager app with a made-up forum's sample data. Tap the tabs: Home, Forum, Chat, Contest and Me.</p>
+    <p class="note">Sample data only: nothing you type is sent or saved. On a phone, this page opens the app full screen.</p>
+    <div class="links">
+      <a href="https://forum-manager-demo.vercel.app/?demo">Try the website demo</a>
+      <a href="https://github.com/dhajdu/forum-manager">Get the code on GitHub</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

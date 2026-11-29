@@ -40,3 +40,4 @@ yarn-error.*
 /ios
 /android
 asc-api-key.p8
+google-services.json

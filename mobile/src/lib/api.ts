@@ -141,8 +141,8 @@ export async function askAboutData(messages: { role: "user" | "assistant"; conte
 
 // ── Push ──
 
-export const registerDevice = (expo_token: string, app_version: string) =>
-  api("POST", "/api/push/devices", { expo_token, platform: "ios", app_version });
+export const registerDevice = (expo_token: string, platform: "ios" | "android", app_version: string) =>
+  api("POST", "/api/push/devices", { expo_token, platform, app_version });
 export const unregisterDevice = (expo_token: string) => api("DELETE", "/api/push/devices", { expo_token });
 
 // ── Sign-up (access code is checked on the server) ──

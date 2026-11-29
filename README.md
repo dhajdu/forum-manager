@@ -18,7 +18,7 @@ A forum works because of one promise: what is said in the room stays in the room
 | **Confidential** | New members see forum records only from the day they join. A member who leaves loses access that day. Ask AI answers only from what the asking member may see, and each member's questions stay private. |
 | **Compliant** | The constitution is e-signed (typed name, consent, a fingerprint of the exact text, time and IP), and every amendment asks everyone to sign again. Fines and dues are kitty lines every member can check. |
 | **Organized** | Forum planning (host, theme, presenter and coach rotation, run sheet), agendas, a searchable Parking Lot, the kitty ledger, goals by season and a resources library, in one place. |
-| **Modern** | A fast website that works on any phone, an optional iPhone app (Android is next) published under your forum's own developer account, chat with threads to replace group chat apps, Ask AI with conversations, and a connection for members' own AI assistants that sees only what they may see. |
+| **Modern** | A fast website that works on any phone, an optional iPhone and Android app published under your forum's own developer accounts, chat with threads to replace group chat apps, Ask AI with conversations, and a connection for members' own AI assistants that sees only what they may see. |
 | **Fun** | Seasons with a contest: each member sets a goal, checks in, and climbs a live leaderboard. Stakes can land in the kitty. A WHOOP health track can be added. |
 
 ## Screenshots
@@ -39,7 +39,7 @@ The assistant asks about your forum (name, EO or YPO, currency, dues, time zone,
 
 Your forum then edits the starter constitution in the app, and every member signs it at their first login.
 
-The phone app is optional. INSTALL.md's **The phone app** section sets it up under your forum's own Apple developer account.
+The phone app is optional. INSTALL.md's **The phone app** section sets it up under your forum's own Apple and Google developer accounts.
 
 To change colors, art or code, see [DEVELOPERS.md](DEVELOPERS.md).
 

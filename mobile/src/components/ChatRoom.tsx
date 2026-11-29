@@ -2,7 +2,7 @@
 // thread (its first message, then the replies). Tap a message for Reply, Edit or Delete; press and
 // hold someone else's message to Report it or Block its author (App Store guideline 1.2).
 import { useRef, useState } from "react";
-import { Alert, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, FlatList, Image, KeyboardAvoidingView, Pressable, StyleSheet, Text, View } from "react-native";
 import { Banner, Button, Empty, Field } from "@/components/ui";
 import * as data from "@/data";
 import type { ForumMessage } from "@/data";
@@ -121,7 +121,7 @@ export function ChatRoom({
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, gap: space.gap }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
+    <KeyboardAvoidingView style={{ flex: 1, gap: space.gap }} behavior="padding" keyboardVerticalOffset={90}>
       <FlatList
         ref={list}
         style={{ flex: 1 }}

@@ -1,5 +1,5 @@
 // Push notifications carry a website path in data.path. Tapping one opens that screen.
-// Universal Links (https://forum.example.com/...) are routed by expo-router itself, because the
+// Universal Links and Android App Links (https://forum.example.com/...) are routed by expo-router itself, because the
 // app's routes are the website's paths.
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
@@ -26,7 +26,7 @@ export function appPath(path: string): string {
 
 export function useNotificationLinks(enabled: boolean) {
   useEffect(() => {
-    if (!enabled || Platform.OS !== "ios") return;
+    if (!enabled || Platform.OS === "web") return;
     const open = (r: Notifications.NotificationResponse | null) => {
       const path = r?.notification.request.content.data?.path;
       if (typeof path === "string") router.push(appPath(path) as never);
