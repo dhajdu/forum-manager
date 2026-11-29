@@ -25,7 +25,7 @@ A forum works because of one promise: what is said in the room stays in the room
 
 _Screenshots from the demo forum, The Night Owls Forum, will go here._
 
-Try the demo: [The Night Owls Forum](https://forum-manager-demo.vercel.app/?demo), a made-up forum you can look around in as a read-only member.
+Try the demo: [The Night Owls Forum](https://forum-manager-demo.vercel.app/?demo), a made-up forum you can look around in as a read-only member. Or tap through [the phone app](https://forum-manager-phone-demo.vercel.app/phone.html) with the same forum's sample data.
 
 <!-- ![Home](docs/screenshots/home.png) ![Forum](docs/screenshots/forum.png) ![Kitty](docs/screenshots/kitty.png) ![Contest](docs/screenshots/contest.png) -->
 
