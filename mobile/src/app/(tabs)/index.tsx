@@ -3,12 +3,13 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CONTEST_DAYS, dayOfContest, isStale, one, ordinal, ranked, today } from "@shared/contest";
+import { contestName, dayOfSeason, isStale, one, ordinal, ranked, seasonLength, today } from "@shared/contest";
 import { meetingTitle } from "@shared/forum";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { SampleNote } from "@/components/SampleNote";
 import { Banner, Bar, Body, Chip, Display, Eyebrow, Loading, PageBanner, Row, Small } from "@/components/ui";
 import * as data from "@/data";
+import { contestOf } from "@/lib/contest";
 import { useForumSettings, useMoney } from "@/lib/forum";
 import { hourNow, short, time, weekday } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
@@ -41,13 +42,15 @@ export default function Home() {
     const t = today();
     const season = seasons.find((s) => s.starts_on <= t && t <= s.ends_on) ?? null;
     const [standings, goal] = season ? await Promise.all([data.standings(), data.myGoal()]) : [[], null];
-    return { profile, list, season, vision, kitty, photos, fresh, personal, standings: ranked(standings), goal };
+    // the WHOOP race shows here only when the season runs it (a goal-scored season has its board on the website)
+    const race = season ? !!contestOf([season], forum.whoopEnabled, t)?.race : false;
+    return { profile, list, season, race, vision, kitty, photos, fresh, personal, standings: ranked(standings), goal };
   });
 
   if (loading && !d) return <View style={{ flex: 1, backgroundColor: color.bg, paddingTop: insets.top + 80 }}><Loading /></View>;
   if (error || !d) return <View style={{ flex: 1, backgroundColor: color.bg, padding: space.page, paddingTop: insets.top + 40 }}><Banner tone={color.red}>{error ?? "Nothing to show."}</Banner></View>;
 
-  const { profile, list, season, vision, kitty, photos, fresh, personal, standings, goal } = d;
+  const { profile, list, season, race, vision, kitty, photos, fresh, personal, standings, goal } = d;
   const t = today();
   const next = list.filter((m) => m.status === "planned" && m.held_on >= t).pop();
   const newest = list.find((m) => m.status === "held" && m.has_agenda);
@@ -91,17 +94,17 @@ export default function Home() {
           {kitty ? <Row title="The kitty" detail={kitty.treasurer ? `Held by ${kitty.treasurer.split(" ")[0]}` : "Ledger"} right={money.label(kitty.balance)} onPress={() => router.push("/forum/kitty")} /> : null}
         </View>
 
-        {season && me ? (
+        {season && race && me ? (
           <Pressable onPress={() => router.navigate("/contest")} style={{ gap: 4 }}>
-            <Eyebrow>{`WHOOP race · ${season.name}`}</Eyebrow>
+            <Eyebrow>{`${contestName(season)} · ${season.name}`}</Eyebrow>
             <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 12 }}>
               <Display size={72}>{me.contest_days > 0 ? ordinal(rank + 1) : "—"}</Display>
               <Small style={{ marginBottom: 10 }}>
                 of {standings.length} riders · avg {one(me.contest_avg)}
-                {"\n"}Day {dayOfContest()} of {CONTEST_DAYS}
+                {"\n"}Day {dayOfSeason(season, t)} of {seasonLength(season)}
               </Small>
             </View>
-            <Bar pct={(dayOfContest() / CONTEST_DAYS) * 100} />
+            <Bar pct={(dayOfSeason(season, t) / seasonLength(season)) * 100} />
             {goal ? (
               <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 6 }}>
                 <Small>Your goal {goal.current_progress}%</Small>

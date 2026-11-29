@@ -1,11 +1,11 @@
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
-import { CONTEST_START_DAY, FORMULA, isStale, one, ordinal, ranked, scoreColor } from "@shared/contest";
+import { FORMULA, isStale, one, ordinal, ranked, scoreColor, seasonForDay } from "@shared/contest";
 import { contestRows } from "@shared/stats";
 import { Spark } from "@/components/charts";
 import { Banner, Big, Body, Card, Chip, Empty, Kpi, Loading, Screen } from "@/components/ui";
 import * as data from "@/data";
-import { short } from "@/lib/format";
+import { forumToday, short } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { color, fs } from "@/theme/tokens";
 
@@ -13,19 +13,20 @@ import { color, fs } from "@/theme/tokens";
 export default function Rider() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: d, error, loading } = useLoad(async () => {
-    const [standings, goal, days] = await Promise.all([data.standings(), data.goalOf(id), data.daysOf(id)]);
+    const [standings, goal, days, seasons] = await Promise.all([data.standings(), data.goalOf(id), data.daysOf(id), data.seasons()]);
     const list = ranked(standings);
     const rank = list.findIndex((r) => r.user_id === id);
-    return { row: rank >= 0 ? list[rank] : null, rank, total: list.length, goal, days };
+    const start = seasonForDay(seasons, forumToday())?.starts_on ?? null;
+    return { row: rank >= 0 ? list[rank] : null, rank, total: list.length, goal, days, start };
   }, [id]);
 
   if (loading && !d) return <Screen banner="stances" back="Race"><Loading /></Screen>;
   if (error) return <Screen banner="stances" back="Race"><Banner tone={color.red}>{error}</Banner></Screen>;
   // Not found and not allowed look the same.
   if (!d?.row) return <Screen banner="stances" back="Race"><Empty>No rider here.</Empty></Screen>;
-  const { row, rank, total, goal, days } = d;
+  const { row, rank, total, goal, days, start } = d;
   const history = days.slice(-90).map((x) => x.score);
-  const rows = contestRows(days);
+  const rows = start ? contestRows(days, start) : [];
 
   return (
     <Screen banner="stances" back="Race" title={row.full_name}>
@@ -52,7 +53,7 @@ export default function Rider() {
       </Card>
       <Card title="Daily scores · contest">
         <Body muted style={{ fontSize: fs.xs }}>
-          {FORMULA}. Race avg = average of scored days since {short(CONTEST_START_DAY)}. The newest day, if still in progress, counts with the numbers it has.
+          {FORMULA}. Race avg = average of scored days{start ? ` since ${short(start)}` : ""}. The newest day, if still in progress, counts with the numbers it has.
         </Body>
         {rows.length === 0 ? <Empty>No contest days uploaded yet.</Empty> : null}
         {rows.length ? (

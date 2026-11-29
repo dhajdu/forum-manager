@@ -1,25 +1,30 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { CONTEST_DAYS, dayOfContest, FORMULA, isStale, one, PLACEMENT_PENALTIES, placementPenalty, ranked, scoreColor } from "@shared/contest";
+import { contestName, dayOfSeason, FORMULA, isStale, one, ranked, scoreColor, seasonLength } from "@shared/contest";
+import { ladderStake } from "@shared/goal-points";
 import { rankDeltas } from "@shared/stats";
 import { ContestShell } from "@/components/ContestShell";
 import { Banner, Body, Card, Chip, Empty, Kpi, Loading, Row } from "@/components/ui";
 import * as data from "@/data";
+import type { Contest } from "@/lib/contest";
 import { useMoney } from "@/lib/forum";
 import { ago, short } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { publishWidget } from "@/lib/widget";
 import { color, fs, radius } from "@/theme/tokens";
 
-// /contest — the WHOOP race. Highest average WHOOP score leads.
+// /contest — the WHOOP race. Highest average WHOOP score leads;
+// the stakes and the season come from its row.
 export default function RacePage() {
-  return <ContestShell>{() => <Race />}</ContestShell>;
+  return <ContestShell>{(c) => <Race contest={c} />}</ContestShell>;
 }
 
-function Race() {
+function Race({ contest }: { contest: Contest }) {
+  const { season, rules, today } = contest;
   const money = useMoney();
-  const m = (millions: number) => money.short(millions * 1_000_000);
+  const m = (n: number) => money.short(n);
+  const ladder = rules.ladder;
   const { data: d, error, loading } = useLoad(async () => {
     const [me, standings, goals, snap, whoop] = await Promise.all([
       data.uid(),
@@ -33,13 +38,13 @@ function Race() {
   });
 
   useEffect(() => {
-    if (d) publishWidget(d.rows, d.me);
-  }, [d]);
+    if (d) publishWidget(d.rows, d.me, dayOfSeason(season, today));
+  }, [d, season, today]);
 
   if (loading && !d) return <Loading />;
   if (error || !d) return <Banner tone={color.red}>{error ?? "Nothing to show."}</Banner>;
   const { me, rows, goals, snap, deltas, whoop } = d;
-  const pot = PLACEMENT_PENALTIES.slice(0, rows.length).reduce((a, b) => a + b, 0);
+  const pot = ladder.slice(0, rows.length).reduce((a, b) => a + b, 0);
   const scored = rows.filter((r) => r.contest_days > 0);
   const avg = scored.length ? scored.reduce((a, r) => a + r.contest_avg, 0) / scored.length : 0;
   const mover = rows
@@ -50,7 +55,7 @@ function Race() {
   return (
     <>
       <View style={{ flexDirection: "row", gap: 8 }}>
-        <Kpi value={`${dayOfContest()}/${CONTEST_DAYS}`} label="Day" />
+        <Kpi value={`${dayOfSeason(season, today)}/${seasonLength(season)}`} label="Day" />
         <Kpi value={m(pot)} label="Penalties so far" tone={color.amber} />
         <Kpi value={scored.length ? one(avg) : "—"} label="Group avg" tone={scored.length ? scoreColor(avg) : color.ink} />
       </View>
@@ -65,19 +70,19 @@ function Race() {
         </Body>
       </Card>
 
-      <Card title="WHOOP race">
+      <Card title={contestName(season)}>
         {rows.length === 0 ? <Empty>No riders yet.</Empty> : null}
         {rows.map((r, i) => {
           const c = r.contest_days ? scoreColor(r.contest_avg) : color.muted;
           const goal = goals.get(r.user_id);
-          const owes = placementPenalty(i);
+          const owes = ladderStake(rules, i);
           const delta = deltas[r.user_id];
           return (
             <Pressable
               key={r.user_id}
               onPress={() => router.push(`/contest/rider/${r.user_id}`)}
               accessibilityRole="button"
-              accessibilityLabel={`${i + 1}, ${r.full_name}, average ${one(r.contest_avg)}, owes ${owes} million`}
+              accessibilityLabel={`${i + 1}, ${r.full_name}, average ${one(r.contest_avg)}, owes ${money.full(owes)}`}
               style={({ pressed }) => [st.row, pressed && { opacity: 0.7 }]}
             >
               <Text style={[st.place, i === 0 && { color: color.gold }]}>{i + 1}</Text>
@@ -111,7 +116,8 @@ function Race() {
           );
         })}
         <Body muted style={{ fontSize: fs.xs }}>
-          {FORMULA}. 1st pays 0, then {m(PLACEMENT_PENALTIES[1])}–{money.coded(PLACEMENT_PENALTIES[PLACEMENT_PENALTIES.length - 1] * 1_000_000)}.
+          {FORMULA}.
+          {ladder.length > 1 ? ` 1st pays ${ladder[0] === 0 ? "0" : m(ladder[0])}, then ${m(ladder[1])}–${money.coded(ladder[ladder.length - 1])}.` : ""}
         </Body>
       </Card>
 

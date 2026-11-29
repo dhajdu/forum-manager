@@ -1,6 +1,6 @@
 // Presentation helpers ported from the iOS app's Stats.swift (itself from the web's app/me/stats.ts).
 // They only arrange rows the server already scored. No scoring happens here.
-import { addDays, CONTEST_START_DAY, STRAIN_MAX, today } from "./contest";
+import { addDays, STRAIN_MAX, today } from "./contest";
 
 export type Day = {
   day: string;
@@ -61,8 +61,8 @@ export function latestDay(days: Day[]): Latest | null {
 export type CellState = "scored" | "missed" | "pending";
 export type Cell = { day: string; state: CellState; score: number | null };
 
-/** One cell per contest day up to today: scored, missed (inside the uploaded range) or not uploaded yet. */
-export function contestStrip(days: Day[], start = CONTEST_START_DAY, end = today()): Cell[] {
+/** One cell per day from `start` (the season's first day) up to today: scored, missed (inside the uploaded range) or not uploaded yet. */
+export function contestStrip(days: Day[], start: string, end = today()): Cell[] {
   const byDay = new Map(days.map((d) => [d.day, d]));
   const lastData = days[days.length - 1]?.day;
   const cells: Cell[] = [];
@@ -129,13 +129,13 @@ export function monthly(days: Day[]): Month[] {
 
 export type DayStatus = "scored" | "in progress" | "missed";
 
-/** Every contest day from the start to the newest uploaded day, newest first. */
-export function contestRows(days: Day[]): { day: string; data: Day | null; status: DayStatus }[] {
+/** Every contest day from `start` (the season's first day) to the newest uploaded day, newest first. */
+export function contestRows(days: Day[], start: string): { day: string; data: Day | null; status: DayStatus }[] {
   const newest = days[days.length - 1]?.day;
-  if (!newest || newest < CONTEST_START_DAY) return [];
+  if (!newest || newest < start) return [];
   const byDay = new Map(days.map((d) => [d.day, d]));
   const rows: { day: string; data: Day | null; status: DayStatus }[] = [];
-  for (let day = newest; day >= CONTEST_START_DAY; day = addDays(day, -1)) {
+  for (let day = newest; day >= start; day = addDays(day, -1)) {
     const d = byDay.get(day) ?? null;
     const complete = d?.recovery != null && d?.sleep != null && d?.strain != null;
     rows.push({ day, data: d, status: d?.score == null ? "missed" : complete ? "scored" : "in progress" });

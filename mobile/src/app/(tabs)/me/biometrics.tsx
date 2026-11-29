@@ -1,14 +1,14 @@
 import { router } from "expo-router";
 import { View } from "react-native";
 import { journalImpacts } from "@shared/biometrics";
-import { one, ordinal, ranked } from "@shared/contest";
+import { one, ordinal, ranked, seasonForDay } from "@shared/contest";
 import { contestStrip, currentStreak, latestDay, monthly, trends } from "@shared/stats";
 import { today } from "@shared/contest";
 import { MonthBars } from "@/components/charts";
 import { Banner, Card, Kpi, Loading, Row, Screen, Small } from "@/components/ui";
 import { Journal, LatestDay, Progress, Trends } from "@/components/zone";
 import * as data from "@/data";
-import { ago } from "@/lib/format";
+import { ago, forumToday } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { color } from "@/theme/tokens";
 
@@ -19,16 +19,18 @@ const signed = (n: number) => `${n > 0 ? "+" : ""}${one(n)}`;
 export default function Biometrics() {
   const { data: d, error, loading } = useLoad(async () => {
     const me = await data.uid();
-    const [days, w, standings, analysis, journal, bio] = await Promise.all([
+    const [days, w, standings, analysis, journal, bio, seasons] = await Promise.all([
       data.daysOf(me),
       data.whoopStatus(),
       data.standings().catch(() => []),
       data.latestAnalysis(),
       data.journal(90).catch(() => []),
       data.bioDays().catch(() => []),
+      data.seasons().catch(() => []),
     ]);
     const rows = ranked(standings);
-    return { me, days, w, rank: rows.findIndex((r) => r.user_id === me), analysis, impacts: journalImpacts(journal, bio) };
+    const start = seasonForDay(seasons, forumToday())?.starts_on ?? forumToday();
+    return { me, days, w, rank: rows.findIndex((r) => r.user_id === me), analysis, impacts: journalImpacts(journal, bio), start };
   });
   if (loading && !d) return <Screen banner="me" back="Me" title="Biometrics"><Loading /></Screen>;
   if (error || !d) return <Screen banner="me" back="Me" title="Biometrics"><Banner tone={color.red}>{error ?? "Nothing to show."}</Banner></Screen>;
@@ -55,7 +57,7 @@ export default function Biometrics() {
       </View>
       <Row title="Ask AI about my biometrics" detail="Reads only your own WHOOP data" onPress={() => router.push({ pathname: "/ask", params: { about: "data" } })} />
       <LatestDay days={d.days} />
-      <Progress days={d.days} />
+      <Progress days={d.days} start={d.start} />
       <Trends days={d.days} />
       {months.length ? (
         <Card title="Monthly averages">
