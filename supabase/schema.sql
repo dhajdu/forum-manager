@@ -15,7 +15,7 @@ create extension if not exists "uuid-ossp" with schema extensions;
 create extension if not exists vector with schema extensions;
 
 
--- Dumped from production after migration 0039_account_deletion.sql
+-- Dumped from production after migration 0041_agenda_comment.sql
 --
 -- PostgreSQL database dump
 --
@@ -1382,7 +1382,7 @@ CREATE TABLE public.meeting_doc_sources (
 -- Name: TABLE meeting_doc_sources; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.meeting_doc_sources IS 'Imported agenda text, whole. Members read it through the meeting_docs view, never directly. Imports write here.';
+COMMENT ON TABLE public.meeting_doc_sources IS 'Agenda text, whole: an import or the agenda editor (forum admins) writes it. Members read it through the meeting_docs view, never directly.';
 
 
 --
@@ -3029,6 +3029,31 @@ ALTER TABLE ONLY public.whoop_oauth_states
 
 
 --
+-- Name: meeting_doc_sources agenda docs admin delete; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "agenda docs admin delete" ON public.meeting_doc_sources FOR DELETE TO authenticated USING (public.is_forum_admin());
+
+
+--
+-- Name: meeting_doc_sources agenda docs admin insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "agenda docs admin insert" ON public.meeting_doc_sources FOR INSERT TO authenticated WITH CHECK ((public.is_forum_admin() AND (EXISTS ( SELECT 1
+   FROM public.meetings m
+  WHERE ((m.id = meeting_doc_sources.meeting_id) AND public.can_see_date(m.held_on))))));
+
+
+--
+-- Name: meeting_doc_sources agenda docs admin update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "agenda docs admin update" ON public.meeting_doc_sources FOR UPDATE TO authenticated USING (public.is_forum_admin()) WITH CHECK ((public.is_forum_admin() AND (EXISTS ( SELECT 1
+   FROM public.meetings m
+  WHERE ((m.id = meeting_doc_sources.meeting_id) AND public.can_see_date(m.held_on))))));
+
+
+--
 -- Name: meeting_agenda_items agenda items admin delete; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -3236,27 +3261,6 @@ ALTER TABLE public.constitution_versions ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.contest_fines ENABLE ROW LEVEL SECURITY;
-
---
--- Name: meeting_doc_sources docs admin delete; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "docs admin delete" ON public.meeting_doc_sources FOR DELETE TO authenticated USING (public.is_forum_admin());
-
-
---
--- Name: meeting_doc_sources docs admin insert; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "docs admin insert" ON public.meeting_doc_sources FOR INSERT TO authenticated WITH CHECK (public.is_forum_admin());
-
-
---
--- Name: meeting_doc_sources docs admin update; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "docs admin update" ON public.meeting_doc_sources FOR UPDATE TO authenticated USING (public.is_forum_admin()) WITH CHECK (public.is_forum_admin());
-
 
 --
 -- Name: meeting_doc_sources docs from join date; Type: POLICY; Schema: public; Owner: -
@@ -4750,7 +4754,7 @@ GRANT ALL ON TABLE public.meeting_chunks TO service_role;
 -- Name: TABLE meeting_doc_sources; Type: ACL; Schema: public; Owner: -
 --
 
-GRANT INSERT,REFERENCES,DELETE,TRIGGER,TRUNCATE,MAINTAIN,UPDATE ON TABLE public.meeting_doc_sources TO authenticated;
+GRANT DELETE,MAINTAIN ON TABLE public.meeting_doc_sources TO authenticated;
 GRANT ALL ON TABLE public.meeting_doc_sources TO service_role;
 
 
@@ -4765,21 +4769,28 @@ GRANT SELECT(id) ON TABLE public.meeting_doc_sources TO authenticated;
 -- Name: COLUMN meeting_doc_sources.meeting_id; Type: ACL; Schema: public; Owner: -
 --
 
-GRANT SELECT(meeting_id) ON TABLE public.meeting_doc_sources TO authenticated;
+GRANT SELECT(meeting_id),INSERT(meeting_id) ON TABLE public.meeting_doc_sources TO authenticated;
 
 
 --
 -- Name: COLUMN meeting_doc_sources.title; Type: ACL; Schema: public; Owner: -
 --
 
-GRANT SELECT(title) ON TABLE public.meeting_doc_sources TO authenticated;
+GRANT SELECT(title),INSERT(title),UPDATE(title) ON TABLE public.meeting_doc_sources TO authenticated;
+
+
+--
+-- Name: COLUMN meeting_doc_sources.body_md; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(body_md),UPDATE(body_md) ON TABLE public.meeting_doc_sources TO authenticated;
 
 
 --
 -- Name: COLUMN meeting_doc_sources.source_updated_at; Type: ACL; Schema: public; Owner: -
 --
 
-GRANT SELECT(source_updated_at) ON TABLE public.meeting_doc_sources TO authenticated;
+GRANT SELECT(source_updated_at),INSERT(source_updated_at),UPDATE(source_updated_at) ON TABLE public.meeting_doc_sources TO authenticated;
 
 
 --

@@ -56,7 +56,7 @@ Goal status: web chips are on track = green, at risk = amber, behind = red, hit 
 ## Typography
 
 Two families via `next/font` in `app/layout.tsx`: **Archivo** (display, condensed with `font-stretch: var(--display-width)`, 800–900, uppercase)
-for page titles, dates and big numbers; **Inter** (`--font-body`) for everything else. Tokens: `--font-display-stack`, `--font-body-stack`,
+for page titles, dates and big numbers; **Inter** (`--font-body`) for everything else. Tokens: `--font-display-stack`, `--font-body-stack`, `--font-mono-stack` (Markdown source in editors),
 `--fs-display` (page titles), `--fs-hero` (the next-forum date), `--fs-number` (race place), `--fs-date` (day numbers in lists).
 Labels are uppercase Inter 600 at `--fs-xs` with `--track-label` tracking, in `--muted`.
 
@@ -129,6 +129,7 @@ Global classes in `app/globals.css` unless noted. Copy these.
 | Link row | `.rows` + `.row` (`.row-when`, `.row-main`, `.chev`) | Agendas, library, settings lists |
 | Tag | `.tag.planned` / `.founding` / `.admin` / `.left` | Small status labels |
 | Markdown | `components/Markdown.tsx` (`.prose`) | Agenda and library text, text nodes only |
+| Agenda editor | `app/(app)/forum/[date]/AgendaEditor.tsx`, `editor.module.css` | Admins: Parking Lot topic, purpose, learnings and full-text forms under a forum's recap |
 | Race board | `components/RaceBoard.tsx` | Lanes, medals, runners |
 | Goal progress | `components/GoalProgress.tsx` (`.goalprog`) | Business goal card body |
 | Goal contest | `app/(app)/contest/GoalBoard.tsx`, `goalboard.module.css` | Leaderboard (`.ladder` table), check-in form and history, season rules form |

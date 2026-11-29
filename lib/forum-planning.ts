@@ -70,7 +70,7 @@ Check get_forum_plan's gaps. Draft, never send:
 - the goals reminder, 24 h before at 11:00 GMT+7: "do your forum updates and set your goals".
 
 ## Rules
-- Members see forums only from their first forum on. Never copy an earlier forum's notes, lifelines or Parking Lot into a newer member's view. A new agenda's Parking Lot starts empty.
+- Members see forums only from their first forum on. Never copy an earlier forum's notes, lifelines or Parking Lot into a newer member's view. Add Parking Lot topics with add_parking_topic: the site carries the running Parking Lot into a forum's first notes with each topic's date, so never copy topics by hand.
 - Show the change and get the moderator's OK before every write. Only forum admins can write.
 - Never post, message or invite on the moderator's behalf from this guide.
 - Lock-screen text never names private content.

@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Archivo, Caveat, Inter } from "next/font/google";
 import { ForumSettingsProvider } from "@/components/ForumSettingsProvider";
 import { getForumSettings, publicSettings } from "@/lib/forum-settings";
+import { headers } from "next/headers";
+import { DemoGuard } from "@/components/DemoGuard";
+import { demoLogin, isDemoEmail } from "@/lib/demo";
+import { USER_EMAIL_HEADER } from "@/lib/supabase/session";
 import "./globals.css";
 
 // Neon Noir type: Archivo (condensed, via its width axis) for display, Inter for text.
@@ -42,10 +46,13 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // the read-only demo account (public demo sites only): forms say so instead of saving
+  const demo = demoLogin() ? isDemoEmail((await headers()).get(USER_EMAIL_HEADER)) : false;
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${signature.variable}`}>
       <body>
         <ForumSettingsProvider value={publicSettings(await getForumSettings())}>{children}</ForumSettingsProvider>
+        {demo && <DemoGuard />}
       </body>
     </html>
   );

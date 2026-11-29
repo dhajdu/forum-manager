@@ -1663,3 +1663,80 @@ describe("goal check-ins", () => {
     }
   });
 });
+
+// Agenda notes editor (migration 0040, lib/agenda-notes.ts): only forum admins write
+// meeting_doc_sources, and topics written there keep the join-date rule.
+describe("agenda editor", () => {
+  const body = async (id: string) =>
+    ((ok(await admin.from("meeting_doc_sources").select("body_md").eq("meeting_id", id).order("created_at"), "source") as { body_md: string }[])[0]?.body_md ?? "");
+  const seen = async (k: PersonaKey, id: string) =>
+    (ok(await client[k].from("meeting_docs").select("body_md").eq("meeting_id", id), "docs") as { body_md: string }[]).map((d) => d.body_md).join("\n");
+  const found = async (k: PersonaKey, w: string) => (ok(await client[k].rpc("match_meeting_chunks", { query: w }), "match") as unknown[]).length;
+  let late = "";
+
+  it("members cannot write agenda text, through the editor or the API", async () => {
+    const { editAgenda, agendaEditorData } = await import("@/lib/agenda-notes");
+    const was = await body(meetingId.aug);
+    const r = await editAgenda(client.noah, meetingId.aug, { kind: "topic", member: member.noah.id, topic: "noahwrite" });
+    assert.equal(r.ok, false);
+    assert.equal(await agendaEditorData(client.noah, meetingId.aug), null, "no editor for members");
+    const up = await client.noah.from("meeting_doc_sources").update({ body_md: "x" }).eq("meeting_id", meetingId.aug).select("id");
+    assert.ok(up.error || (up.data ?? []).length === 0, "update");
+    const del = await client.noah.from("meeting_doc_sources").delete().eq("meeting_id", meetingId.aug).select("id");
+    assert.ok(del.error || (del.data ?? []).length === 0, "delete");
+    const ins = await client.noah.from("meeting_doc_sources").insert({ meeting_id: meetingId.aug, title: "x", body_md: "x" });
+    assert.ok(ins.error, "insert");
+    assert.equal(await body(meetingId.aug), was, "unchanged");
+    assert.ok(!(await body(meetingId.aug)).includes("noahwrite"));
+  });
+
+  it("admins write; a topic added to a forum before a member's time stays out of their view and search", async () => {
+    const { editAgenda } = await import("@/lib/agenda-notes");
+    const r = await editAgenda(client.founding, meetingId.feb, { kind: "topic", member: member.founding.id, topic: "editorfebword" });
+    assert.deepEqual(r.ok, true, JSON.stringify(r));
+    assert.match(await body(meetingId.feb), /\*\*Feb 5\*\*\n\n- Leak - editorfebword/);
+    assert.ok((await found("founding", "editorfebword")) >= 1, "reindexed on save");
+    assert.equal(await found("noah", "editorfebword"), 0);
+    assert.doesNotMatch(await seen("noah", meetingId.feb), /editorfebword/);
+    const t = await client.founding.from("meeting_doc_sources").update({ title: "Agenda feb" }).eq("meeting_id", meetingId.feb).select("id");
+    assert.equal((ok(t, "admin update") ?? []).length, 1, "admins update directly too");
+  });
+
+  it("a forum's first notes carry the running Parking Lot, still filtered by join date", async () => {
+    const { editAgenda } = await import("@/lib/agenda-notes");
+    late = (ok(await admin.from("meetings").insert({ held_on: "2026-12-30", status: "held", title: "Leak editor" }).select("id").single(), "meeting") as { id: string }).id;
+    const r = await editAgenda(client.founding, late, { kind: "topic", member: member.december.id, topic: "editordecword" });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    const md = await body(late);
+    assert.match(md, /parkaugword[\s\S]*\*\*Dec 30\*\*\n\n- Leak - editordecword/);
+    assert.doesNotMatch(md, /parklearnword/, "learnings stay with their forum");
+
+    assert.match(await seen("december", late), /editordecword/);
+    assert.doesNotMatch(await seen("december", late), /parkaugword|parkfebword|parkundatedword/);
+    assert.match(await seen("noah", late), /parkaugword/);
+    assert.doesNotMatch(await seen("noah", late), /parkfebword|parkundatedword/);
+    assert.match(await seen("founding", late), /parkfebword/);
+    assert.ok((await found("december", "editordecword")) >= 1);
+    assert.equal(await found("december", "parkaugword"), 0);
+    assert.equal(await found("noah", "parkfebword"), 0);
+  });
+
+  it("an admin who joined late gets no whole-text editor where topics are hidden from them", async () => {
+    const { editAgenda, agendaEditorData } = await import("@/lib/agenda-notes");
+    ok(await admin.from("profiles").update({ is_admin: true }).eq("id", member.noah.id), "noah admin");
+    try {
+      const was = await body(late);
+      const data = await agendaEditorData(client.noah, late);
+      assert.ok(data && data.markdown === null, "full text is off");
+      const r = await editAgenda(client.noah, late, { kind: "markdown", body: "## Parking Lot\n" });
+      assert.equal(r.ok, false);
+      assert.equal(await body(late), was);
+      // the fields still work, on the whole text: the hidden topics survive
+      assert.equal((await editAgenda(client.noah, late, { kind: "purpose", text: "To test" })).ok, true);
+      assert.match(await body(late), /## Purpose\n\nTo test[\s\S]*parkfebword/);
+      assert.equal((await editAgenda(client.noah, meetingId.feb, { kind: "purpose", text: "x" })).ok, false, "not a forum before their time");
+    } finally {
+      ok(await admin.from("profiles").update({ is_admin: false }).eq("id", member.noah.id), "noah member");
+    }
+  });
+});
