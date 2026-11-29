@@ -70,6 +70,23 @@ export const TOOLS = [
     annotations: READ,
   },
   { name: "get_parking_lot", title: "Parking Lot", description: "Topics members asked to bring back to the forum, from the newest agenda.", inputSchema: obj(), annotations: READ },
+  {
+    name: "add_parking_topic",
+    title: "Add a Parking Lot topic",
+    description: "Admin: add a topic a member raised to a forum's Parking Lot, dated by that forum. Show the member, topic and forum date and get the member's OK first.",
+    inputSchema: obj({ date: S("Forum date, YYYY-MM-DD"), member: S("Who raised it: member name or id"), topic: S("The topic, one line") }, ["date", "member", "topic"]),
+    annotations: WRITE,
+  },
+  {
+    name: "update_agenda_notes",
+    title: "Update a forum's notes",
+    description: "Admin: set a forum's purpose and/or learnings (the learnings replace the old ones; an empty list removes them). Only the fields you pass change. Show the change and get the member's OK first. Returns before and after.",
+    inputSchema: obj(
+      { date: S("Forum date, YYYY-MM-DD"), purpose: S("The forum's purpose, one sentence; empty string removes it"), learnings: { type: "array", items: { type: "string" }, description: "Learnings, one per item" } },
+      ["date"]
+    ),
+    annotations: WRITE,
+  },
   // ── Forum planning (reads for everyone, writes for forum admins) ──
   { name: "planning_guide", title: "Forum planning guide", description: "How a forum is planned: the standard run sheet, rotation, readiness checks and rules. Read it before planning a forum.", inputSchema: obj(), annotations: READ },
   {
@@ -685,6 +702,36 @@ export async function callTool(name: string, args: Args, ctx: Ctx): Promise<Tool
           presentations: ((pres ?? []) as Presentation[]).filter((p) => p.meeting_id === m.id).map((p) => ({ presenter: nameOf(p.presenter_id), coach: nameOf(p.coach_id), kind: p.kind })),
         })),
       });
+    }
+    case "add_parking_topic":
+    case "update_agenda_notes": {
+      if (!(await isAdmin(c, userId))) return fail("Only a forum admin can change agenda notes.");
+      const m = await meetingBy(c, { date: args.date });
+      if (!m) return fail("No forum found on that date.");
+      const notes = async () => {
+        const { data } = await c.from("meeting_docs").select("body_md").eq("meeting_id", m.id);
+        const r = parseRecap((data ?? []).map((d) => d.body_md).join("\n\n"), m.held_on);
+        return { purpose: r.purpose, learnings: r.learnings };
+      };
+      const edits: Record<string, unknown>[] = [];
+      if (name === "add_parking_topic") edits.push({ topic: { member: str(args.member, 100), topic: str(args.topic, 300) } });
+      else {
+        if (typeof args.purpose === "string") edits.push({ purpose: str(args.purpose, 600) });
+        if (Array.isArray(args.learnings)) edits.push({ learnings: args.learnings.map((l) => str(l)) });
+        if (!edits.length) return fail("Pass purpose or learnings.");
+      }
+      const before = await notes();
+      // the site makes the edit (it rebuilds the search index too), as this member
+      for (const e of edits) {
+        const res = await fetch(`${ctx.site}/api/forum/agenda`, {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${ctx.token}` },
+          body: JSON.stringify({ meeting_id: m.id, ...e }),
+        }).catch(() => null);
+        if (!res?.ok) return fail(((await res?.json().catch(() => null)) as { error?: string } | null)?.error ?? "Could not save the agenda notes.");
+      }
+      if (name === "add_parking_topic") return json({ forum: m.held_on, added: edits[0].topic as Record<string, unknown> });
+      return json({ forum: m.held_on, before, after: await notes() });
     }
     case "update_forum": {
       if (!(await isAdmin(c, userId))) return fail(ADMIN_ONLY);

@@ -50,6 +50,7 @@
 
   --font-display-stack: var(--font-display), "Arial Narrow", sans-serif;
   --font-body-stack: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono-stack: ui-monospace, SFMono-Regular, Menlo, monospace; /* Markdown source in editors */
   --font-signature-stack: var(--font-signature), "Snell Roundhand", cursive;
   --display-width: 62%;   /* Archivo width axis: condensed */
   --track-label: .28em;   /* uppercase labels */
@@ -234,6 +235,8 @@ form { display: grid; gap: 12px; }
 /* Public demo site only (NEXT_PUBLIC_DEMO_LOGIN) */
 .demo-entry { margin-bottom: 22px; }
 .demo-note { margin-top: 8px; font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
+.demo-toast { position: fixed; left: var(--sp-16); right: var(--sp-16); bottom: calc(var(--tabbar-h) + var(--sp-16)); z-index: 70; margin: 0 auto; max-width: 46ch;
+  padding: var(--sp-12) var(--sp-16); background: var(--popover); border: var(--hair) solid var(--amber); color: var(--ink); font-size: var(--fs-md); cursor: pointer; }
 .msg.err { color: #ff6b6b; }
 .msg.ok { color: var(--green); }
 

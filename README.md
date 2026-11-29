@@ -14,7 +14,7 @@ A forum works because of one promise: what is said in the room stays in the room
 
 | | What Forum Manager does |
 | --- | --- |
-| **Secure** | Your forum runs its own copy: its own database (Supabase, Postgres on AWS, in the region you choose) and its own website (Vercel). Nobody else holds your forum's data, including the people who wrote this software. Access rules are enforced by the database itself, not just the app. Phone notifications never show message text. |
+| **Secure** | Your forum runs its own copy: its own database (Supabase, Postgres on AWS, in the region you choose) and its own website (Vercel). Your forum's data lives in accounts your forum owns; the people who wrote this software never hold it. Ask AI (Anthropic), email (Resend, if you use it) and push notifications (Expo, only with the iPhone app) process only the parts they need. Access rules are enforced by the database itself, not just the app. Phone notifications never show message text. |
 | **Confidential** | New members see forum records only from the day they join. A member who leaves loses access that day. Ask AI answers only from what the asking member may see, and each member's questions stay private. |
 | **Compliant** | The constitution is e-signed (typed name, consent, a fingerprint of the exact text, time and IP), and every amendment asks everyone to sign again. Fines and dues are kitty lines every member can check. |
 | **Organized** | Forum planning (host, theme, presenter and coach rotation, run sheet), agendas, a searchable Parking Lot, the kitty ledger, goals by season and a resources library, in one place. |
@@ -35,7 +35,7 @@ Try the demo: [The Night Owls Forum](https://forum-manager-demo.vercel.app/?demo
 
 > Follow INSTALL.md in this repository and set up Forum Manager for **The Night Owls Forum**. Give me the website link at the end.
 
-The assistant asks about your forum (name, EO or YPO, currency, dues, time zone, moderator), creates the database, sets up the website and makes the moderator the first admin. You log in to three free accounts when it asks ([GitHub](https://github.com), [Supabase](https://supabase.com), [Vercel](https://vercel.com)), plus [Anthropic](https://console.anthropic.com) if you want Ask AI. Plan on under an hour.
+The assistant asks about your forum (name, EO or YPO, currency, dues, time zone, moderator), creates the database, sets up the website and makes the moderator the first admin. You log in to three free accounts when it asks ([GitHub](https://github.com), [Supabase](https://supabase.com), [Vercel](https://vercel.com)), plus [Anthropic](https://console.anthropic.com) if you want Ask AI. Plan on 20 to 45 minutes.
 
 Your forum then edits the starter constitution in the app, and every member signs it at their first login.
 

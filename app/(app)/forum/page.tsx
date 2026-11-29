@@ -16,7 +16,7 @@ export default async function AgendasPage({ searchParams }: { searchParams: Prom
 
   return (
     <section className={s.agenda}>
-      <form className={s.search} role="search">
+      <form className={s.search} role="search" method="get">
         <input className="field" type="search" name="q" defaultValue={query} placeholder="Search your forums…" aria-label="Search agendas" />
       </form>
       {query ? (

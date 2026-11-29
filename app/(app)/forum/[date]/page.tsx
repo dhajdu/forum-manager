@@ -5,6 +5,9 @@ import { getMeeting } from "@/app/_data/forum";
 import { parseRecap, visibleParking } from "@/app/_data/recap";
 import { timeOf, weekdayDay } from "@/app/_data/format";
 import { Markdown } from "@/components/Markdown";
+import { agendaEditorData } from "@/lib/agenda-notes";
+import { parkingLabel } from "@/lib/agenda-md";
+import { AgendaEditor } from "./AgendaEditor";
 import { ParkingLot } from "../ParkingLot";
 import r from "../recap.module.css";
 
@@ -21,6 +24,9 @@ export default async function AgendaPage({ params }: { params: Promise<{ date: s
   const parking = recap ? visibleParking(recap.parking, viewer.forum_joined_on, viewer.is_founding) : [];
   const place = m.place ?? recap?.place ?? null;
   const total = recap?.sections.reduce((a, x) => a + (x.minutes ?? 0), 0) ?? 0;
+  // admins write the notes here; the database checks again on save
+  const editor = viewer.is_admin ? await agendaEditorData(db, m.id) : null;
+  const present = editor ? await membersAt(db, m.held_on) : [];
 
   return (
     <article className={r.recap}>
@@ -85,6 +91,16 @@ export default async function AgendaPage({ params }: { params: Promise<{ date: s
           </aside>
         </div>
       )}
+
+      {editor && <AgendaEditor meetingId={m.id} label={parkingLabel(m.held_on)} data={editor} members={present} />}
     </article>
   );
+}
+
+/** Members at a forum (joined by then, not yet left), for the Parking Lot topic form. */
+async function membersAt(db: Awaited<ReturnType<typeof getForumContext>>["db"], heldOn: string) {
+  const { data } = await db.from("profiles").select("id, full_name, forum_joined_on, forum_left_on, is_founding").order("full_name");
+  return (data ?? [])
+    .filter((p) => (p.is_founding || (p.forum_joined_on != null && p.forum_joined_on <= heldOn)) && (!p.forum_left_on || p.forum_left_on > heldOn))
+    .map((p) => ({ id: p.id, name: p.full_name }));
 }

@@ -45,7 +45,11 @@ export async function updateSession(request: NextRequest) {
     let email = user?.email ?? null;
     const bearer = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
     if (!email && bearer) email = (await supabase.auth.getUser(bearer)).data.user?.email ?? null;
-    if (isDemoEmail(email)) return NextResponse.json({ error: DEMO_READ_ONLY }, { status: 403 });
+    if (isDemoEmail(email)) {
+      // A server action shows a text/plain error's message; anything else is "An unexpected response".
+      if (request.headers.has("next-action")) return new NextResponse(DEMO_READ_ONLY, { status: 403, headers: { "content-type": "text/plain" } });
+      return NextResponse.json({ error: DEMO_READ_ONLY }, { status: 403 });
+    }
   }
 
   const isProtected = PROTECTED.some((p) => path === p || path.startsWith(p + "/"));

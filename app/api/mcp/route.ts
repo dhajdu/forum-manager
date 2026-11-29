@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
         capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
         serverInfo: { name: forumSlug(forum), title: forum.name, version: "2.0.0" },
         instructions:
-          `${forum.name}, as the signed-in member: forums and agendas, the Parking Lot, the library, the kitty (read it, add money in or out, submit expenses), the forum chat, goals, the contest race, WHOOP data and photos. Agendas, the Parking Lot and goals start from your own first forum; the chat, photos, the kitty and resources are open in full. Amounts are whole units of ${forum.currency}. Confirm with the member before adding to the kitty, posting to the chat or deleting. Forum planning (hosts, run sheets, presentations, planners, roles): call planning_guide first and follow it; only forum admins can change the plan, and every change needs the member's OK first.`,
+          `${forum.name}, as the signed-in member: forums and agendas, the Parking Lot, the library, the kitty (read it, add money in or out, submit expenses), the forum chat, goals, the contest race, WHOOP data and photos. Agendas, the Parking Lot and goals start from your own first forum; the chat, photos, the kitty and resources are open in full. Amounts are whole units of ${forum.currency}. Confirm with the member before adding to the kitty, posting to the chat or deleting. Forum planning (hosts, run sheets, presentations, planners, roles, agenda notes and Parking Lot topics): call planning_guide first and follow it; only forum admins can change the plan, and every change needs the member's OK first.`,
       });
     }
     case "ping":

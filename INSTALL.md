@@ -6,7 +6,7 @@ Forum Manager is a private app for one EO or YPO forum: agendas, the Parking Lot
 
 Open an AI coding assistant that can run commands on your computer (Claude Code, Codex, Cursor or similar) in an empty folder, give it this file, and say: **"Install Forum Manager for my forum."** It asks you a few questions and does the rest.
 
-You need three free accounts before you start: [GitHub](https://github.com), [Supabase](https://supabase.com) and [Vercel](https://vercel.com). For Ask AI you also need an [Anthropic](https://console.anthropic.com) API key. Allow under an hour.
+You need three free accounts before you start: [GitHub](https://github.com), [Supabase](https://supabase.com) and [Vercel](https://vercel.com). For Ask AI you also need an [Anthropic](https://console.anthropic.com) API key. Allow 20 to 45 minutes.
 
 ---
 
@@ -142,7 +142,7 @@ List these and set up only what the user asks for. Each is switched on by uncomm
 
 | Feature | Needs |
 | --- | --- |
-| Ask AI and the AI assistant | An Anthropic API key (`ANTHROPIC_API_KEY`), from a workspace with a monthly spending limit the forum is happy with. The Anthropic API does not train on your data. |
+| Ask AI and the AI assistant | An Anthropic API key (`ANTHROPIC_API_KEY`), from a workspace with a monthly spending limit the forum is happy with. Anthropic's [commercial terms](https://www.anthropic.com/legal/commercial-terms) say API data isn't used for training. |
 | Email notices | A Resend account and a verified sending domain (`RESEND_API_KEY`, `EMAIL_FROM`) |
 | WHOOP health track | A WHOOP developer app; set the `WHOOP_*` values and register `<site>/api/whoop/callback` |
 

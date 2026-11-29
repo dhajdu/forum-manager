@@ -195,6 +195,7 @@ export function AskAI({
 
           <form
             className="ask-form"
+            data-demo-allow
             onSubmit={(e) => {
               e.preventDefault();
               ask(input);
