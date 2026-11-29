@@ -10,6 +10,7 @@
     "backgroundColor": "#06080f",
     "platforms": [
       "ios",
+      "android",
       "web"
     ],
     "runtimeVersion": {
@@ -27,6 +28,100 @@
         "NSCalendarsWriteOnlyAccessUsageDescription": "Adds the next forum to your calendar."
       }
     },
+    "android": {
+      "package": "com.example.forummanager",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "monochromeImage": "./assets/adaptive-icon-monochrome.png",
+        "backgroundColor": "#06080f"
+      },
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "intentFilters": [
+        {
+          "autoVerify": true,
+          "action": "VIEW",
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "path": "/"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "path": "/forum"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "path": "/contest"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "path": "/ask"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "path": "/me"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "path": "/race"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "path": "/report"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "pathPrefix": "/forum/"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "pathPrefix": "/contest/"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "pathPrefix": "/me/"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "pathPrefix": "/rider/"
+            },
+            {
+              "scheme": "https",
+              "host": "forum.example.com",
+              "pathPrefix": "/report/"
+            }
+          ]
+        }
+      ]
+    },
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single"
@@ -39,7 +134,9 @@
       [
         "expo-notifications",
         {
-          "color": "#2f7dff"
+          "color": "#2f7dff",
+          "icon": "./assets/notification-icon.png",
+          "defaultChannel": "default"
         }
       ],
       "expo-calendar",
@@ -59,7 +156,11 @@
           "iosActivationRules": "SUBQUERY (extensionItems, $extensionItem, SUBQUERY ($extensionItem.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.zip-archive\" || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.comma-separated-values-text\").@count == 1).@count == 1",
           "iosAppGroupIdentifier": "group.com.example.forummanager",
           "iosShareExtensionName": "ForumShare",
-          "disableAndroid": true
+          "androidIntentFilters": [
+            "application/zip",
+            "text/csv",
+            "text/comma-separated-values"
+          ]
         }
       ],
       "@bacons/apple-targets",

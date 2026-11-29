@@ -14,13 +14,18 @@ on:
         type: choice
         options: [update, build]
         default: update
+      platform:
+        description: "ios, android (preview = APK to sideload, production = AAB for Google Play) or all"
+        type: choice
+        options: [ios, android, all]
+        default: ios
       profile:
         description: "EAS profile / channel"
         type: choice
         options: [preview, production, development]
         default: preview
       submit:
-        description: "Submit a production build to TestFlight"
+        description: "Submit a production iOS build to TestFlight (Android is never submitted from here yet)"
         type: boolean
         default: false
       message:
@@ -56,18 +61,24 @@ jobs:
         if: inputs.action == 'update'
         run: >
           eas update --channel "${{ inputs.profile }}" --environment "${{ inputs.profile }}"
-          --message "${{ inputs.message || github.sha }}" --platform ios --non-interactive
+          --message "${{ inputs.message || github.sha }}" --platform "${{ inputs.platform }}" --non-interactive
 
       # The App Store Connect API key for submits, written for eas.json's
       # submit.production.ios.ascApiKeyPath. The file is gitignored and only exists in the runner.
       - name: App Store Connect key for submit
-        if: inputs.action == 'build' && inputs.submit && inputs.profile == 'production'
+        if: inputs.action == 'build' && inputs.submit && inputs.profile == 'production' && inputs.platform != 'android'
         env:
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: printf '%s\n' "$ASC_API_KEY_P8" > asc-api-key.p8 && chmod 600 asc-api-key.p8
 
       - name: EAS Build (iOS)
-        if: inputs.action == 'build'
+        if: inputs.action == 'build' && inputs.platform != 'android'
         run: >
           eas build --platform ios --profile "${{ inputs.profile }}" --non-interactive --no-wait
           ${{ inputs.submit && inputs.profile == 'production' && '--auto-submit' || '' }}
+
+      # The Android upload keystore is generated and kept by EAS (expo.dev → Credentials), never on a laptop.
+      - name: EAS Build (Android)
+        if: inputs.action == 'build' && inputs.platform != 'ios'
+        run: >
+          eas build --platform android --profile "${{ inputs.profile }}" --non-interactive --no-wait

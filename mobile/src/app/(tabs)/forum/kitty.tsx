@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { today } from "@shared/contest";
 import { meetingTitle } from "@shared/forum";
@@ -159,7 +159,7 @@ function AddLine({ dues, forums, people, meId, onClose }: { dues: number; forums
 
   return (
     <Modal transparent animationType="slide" onRequestClose={() => onClose(false)}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <Pressable style={{ flex: 1, backgroundColor: color.scrim }} onPress={() => onClose(false)} />
         <View style={{ backgroundColor: color.popover, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, maxHeight: "88%" }}>
           <ScrollView contentContainerStyle={{ padding: space.page, paddingBottom: insets.bottom + 16, gap: 10 }} keyboardShouldPersistTaps="handled">
