@@ -14,6 +14,7 @@ For whoever changes your forum's copy of Forum Manager, by hand or with an AI co
 | `lib/` | Server helpers: Supabase clients, Ask AI, the AI connector, contests, notifications |
 | `shared/` | Logic and types shared between the website and a phone app |
 | `public/` | Banners, the home and landing art, the social preview image |
+| `mobile/` | The optional phone app (Expo, React Native): routes in `mobile/src/app/` mirror the website's paths, data goes straight to Supabase under the same access rules, and settings come from `mobile/.env.example`. `mobile/AGENTS.md` has the rules for changing it. Built in Expo's cloud by `.github/workflows/eas-mobile.yml` |
 | `supabase/schema.sql` | The full database structure, row-level security, storage buckets and their rules |
 | `supabase/starter.sql` | Starter content: constitution version 1, the forum protocol page, dues, a first season |
 | `supabase/tests/` | The access (leak) tests |

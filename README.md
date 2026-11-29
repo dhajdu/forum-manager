@@ -14,11 +14,11 @@ A forum works because of one promise: what is said in the room stays in the room
 
 | | What Forum Manager does |
 | --- | --- |
-| **Secure** | Your forum runs its own copy: its own database (Supabase, Postgres on AWS, in the region you choose) and its own website (Vercel). Your forum's data lives in accounts your forum owns; the people who wrote this software never hold it. Ask AI (Anthropic), email (Resend, if you use it) and push notifications (Expo, only with the iPhone app) process only the parts they need. Access rules are enforced by the database itself, not just the app. Phone notifications never show message text. |
+| **Secure** | Your forum runs its own copy: its own database (Supabase, Postgres on AWS, in the region you choose) and its own website (Vercel). Your forum's data lives in accounts your forum owns; the people who wrote this software never hold it. Ask AI (Anthropic), email (Resend, if you use it) and push notifications (Expo, only with the phone app) process only the parts they need. Access rules are enforced by the database itself, not just the app. Phone notifications never show message text. |
 | **Confidential** | New members see forum records only from the day they join. A member who leaves loses access that day. Ask AI answers only from what the asking member may see, and each member's questions stay private. |
 | **Compliant** | The constitution is e-signed (typed name, consent, a fingerprint of the exact text, time and IP), and every amendment asks everyone to sign again. Fines and dues are kitty lines every member can check. |
 | **Organized** | Forum planning (host, theme, presenter and coach rotation, run sheet), agendas, a searchable Parking Lot, the kitty ledger, goals by season and a resources library, in one place. |
-| **Modern** | A fast app that works on any phone, chat with threads to replace group chat apps, Ask AI with conversations, and a connection for members' own AI assistants that sees only what they may see. |
+| **Modern** | A fast website that works on any phone, an optional iPhone app (Android is next) published under your forum's own developer account, chat with threads to replace group chat apps, Ask AI with conversations, and a connection for members' own AI assistants that sees only what they may see. |
 | **Fun** | Seasons with a contest: each member sets a goal, checks in, and climbs a live leaderboard. Stakes can land in the kitty. A WHOOP health track can be added. |
 
 ## Screenshots
@@ -38,6 +38,8 @@ Try the demo: [The Night Owls Forum](https://forum-manager-demo.vercel.app/?demo
 The assistant asks about your forum (name, EO or YPO, currency, dues, time zone, moderator), creates the database, sets up the website and makes the moderator the first admin. You log in to three free accounts when it asks ([GitHub](https://github.com), [Supabase](https://supabase.com), [Vercel](https://vercel.com)), plus [Anthropic](https://console.anthropic.com) if you want Ask AI. Plan on 20 to 45 minutes.
 
 Your forum then edits the starter constitution in the app, and every member signs it at their first login.
+
+The phone app is optional. INSTALL.md's **The phone app** section sets it up under your forum's own Apple developer account.
 
 To change colors, art or code, see [DEVELOPERS.md](DEVELOPERS.md).
 

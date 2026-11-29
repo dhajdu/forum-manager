@@ -19,7 +19,7 @@ export default async function Privacy() {
       <div className="prose">
         <h2>Who runs it</h2>
         <p>
-          The {forum.name} website is run by {OPERATOR}, the forum&apos;s moderator, for the members of a
+          The {forum.name} website and iPhone app are run by {OPERATOR}, the forum&apos;s moderator, for the members of a
           private {forum.organisation === "other" ? "" : `${forum.organisation} `}forum. Membership is by invitation only. For anything about your
           data, email {mail}.
         </p>

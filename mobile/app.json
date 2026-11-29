@@ -1,0 +1,116 @@
+{
+  "expo": {
+    "name": "Forum Manager",
+    "slug": "forum-manager",
+    "scheme": "forummanager",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#06080f",
+    "platforms": [
+      "ios",
+      "web"
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "ios": {
+      "bundleIdentifier": "com.example.forummanager",
+      "supportsTablet": false,
+      "associatedDomains": [
+        "applinks:forum.example.com",
+        "webcredentials:forum.example.com"
+      ],
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCalendarsWriteOnlyAccessUsageDescription": "Adds the next forum to your calendar."
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#2f7dff"
+        }
+      ],
+      "expo-calendar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#06080f"
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": "SUBQUERY (extensionItems, $extensionItem, SUBQUERY ($extensionItem.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.zip-archive\" || ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO \"public.comma-separated-values-text\").@count == 1).@count == 1",
+          "iosAppGroupIdentifier": "group.com.example.forummanager",
+          "iosShareExtensionName": "ForumShare",
+          "disableAndroid": true
+        }
+      ],
+      "@bacons/apple-targets",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose photos for your profile and the forum gallery.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      "expo-image",
+      "expo-sharing"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ForumShare",
+                  "bundleIdentifier": "com.example.forummanager.share-extension",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.example.forummanager"
+                    ]
+                  }
+                },
+                {
+                  "bundleIdentifier": "com.example.forummanager.widget",
+                  "targetName": "ForumWidgets",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.example.forummanager"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
