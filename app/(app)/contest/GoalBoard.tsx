@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getForumContext } from "@/app/_data/context";
-import { moneyShort, moneyLabel } from "@/app/_data/kitty";
+import { moneyShort, moneyLabel } from "@/shared/kitty";
 import { weekdayDay } from "@/app/_data/format";
 import type { Season } from "@/app/_data/types";
 import { contestName, dayOfSeason, seasonLength } from "@/lib/contest";

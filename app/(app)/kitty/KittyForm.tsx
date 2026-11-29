@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { addEntry, type KittyState } from "./actions";
-import { CATEGORY_LABEL, IN_CATEGORIES, OUT_CATEGORIES, moneyShort } from "@/app/_data/kitty";
+import { CATEGORY_LABEL, IN_CATEGORIES, OUT_CATEGORIES, moneyShort } from "@/shared/kitty";
 import { useForumSettings } from "@/components/ForumSettingsProvider";
 import s from "./kitty.module.css";
 

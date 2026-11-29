@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { Markdown } from "@/components/Markdown";
 import { Banner, Body, Button, Card, Display, Eyebrow, Field, Loading, Row, Small } from "@/components/ui";
 import * as data from "@/data";
+import { useForumSettings } from "@/lib/forum";
 import { long } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { color, font, fs } from "@/theme/tokens";
@@ -19,6 +20,7 @@ export function ConstitutionView({ onSigned, gate }: { onSigned?: () => void; ga
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(!gate);
+  const forum = useForumSettings();
 
   if (error) return <Banner tone={color.red}>{error}</Banner>;
   if (!c) return <Loading />;
@@ -69,7 +71,7 @@ export function ConstitutionView({ onSigned, gate }: { onSigned?: () => void; ga
           {typed.trim().length >= 2 ? <Text style={{ fontFamily: font.display, fontSize: fs.xl2, color: color.inkSoft, fontStyle: "italic" }}>{typed.trim()}</Text> : null}
           <Pressable onPress={() => setAgree(!agree)} accessibilityRole="checkbox" accessibilityState={{ checked: agree }} style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}>
             <Text style={{ color: agree ? color.green : color.muted, fontSize: fs.xl }}>{agree ? "☑" : "☐"}</Text>
-            <Body style={{ flex: 1 }}>{data.consentText(current.version)}</Body>
+            <Body style={{ flex: 1 }}>{data.consentText(current.version, forum.name)}</Body>
           </Pressable>
           {err ? <Banner tone={color.red}>{err}</Banner> : null}
           <Button label="Sign the Constitution" onPress={sign} busy={busy} disabled={!agree || typed.trim().length < 2} />

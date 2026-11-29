@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getForumContext } from "@/app/_data/context";
 import { listSeasons } from "@/app/_data/forum";
 import { shortDay, weekdayDay } from "@/app/_data/format";
-import { moneyLabel } from "@/app/_data/kitty";
+import { moneyLabel } from "@/shared/kitty";
 import { contestName, seasonForDay } from "@/lib/contest";
 import { periodWord } from "@/lib/goal-points";
 import { getContestBoard } from "@/lib/goal-standings";

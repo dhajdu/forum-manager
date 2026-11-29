@@ -5,17 +5,17 @@ import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CONTEST_DAYS, dayOfContest, isStale, one, ordinal, ranked, today } from "@shared/contest";
 import { meetingTitle } from "@shared/forum";
-import { vndShort } from "@shared/kitty";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { SampleNote } from "@/components/SampleNote";
 import { Banner, Bar, Body, Chip, Display, Eyebrow, Loading, PageBanner, Row, Small } from "@/components/ui";
 import * as data from "@/data";
-import { short, time, weekday } from "@/lib/format";
+import { useForumSettings, useMoney } from "@/lib/forum";
+import { hourNow, short, time, weekday } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { color, heroH, space } from "@/theme/tokens";
 
 const greeting = () => {
-  const h = Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: process.env.EXPO_PUBLIC_FORUM_TIME_ZONE || "UTC" }));
+  const h = hourNow();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
 
@@ -23,6 +23,8 @@ const greeting = () => {
 // season sees a full screen, not an empty one, with no sign anything is hidden.
 export default function Home() {
   const insets = useSafeAreaInsets();
+  const forum = useForumSettings();
+  const money = useMoney();
   const [pulling, setPulling] = useState(false);
   const { data: d, error, loading, reload } = useLoad(async () => {
     const since = await data.touchLastSeen();
@@ -78,7 +80,7 @@ export default function Home() {
         <SampleNote />
         {vision.is ? (
           <Pressable onPress={() => router.push("/forum/resources/home")} style={{ gap: 4 }}>
-            <Eyebrow>{`${process.env.EXPO_PUBLIC_FORUM_NAME || "Our Forum"} is…`}</Eyebrow>
+            <Eyebrow>{`${forum.name} is…`}</Eyebrow>
             <Body>{vision.is}</Body>
             <Small tone={color.blue}>Our vision →</Small>
           </Pressable>
@@ -86,7 +88,7 @@ export default function Home() {
 
         <View>
           {season ? <Row title={`Your ${season.name} goals`} detail={personal.length ? `${personal.length} goals locked in` : "Lock in your goals"} right="Update" onPress={() => router.push("/contest/goals")} /> : null}
-          {kitty ? <Row title="The kitty" detail={kitty.treasurer ? `Held by ${kitty.treasurer.split(" ")[0]}` : "Ledger"} right={`₫${vndShort(kitty.balance)}`} onPress={() => router.push("/forum/kitty")} /> : null}
+          {kitty ? <Row title="The kitty" detail={kitty.treasurer ? `Held by ${kitty.treasurer.split(" ")[0]}` : "Ledger"} right={money.label(kitty.balance)} onPress={() => router.push("/forum/kitty")} /> : null}
         </View>
 
         {season && me ? (

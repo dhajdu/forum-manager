@@ -6,7 +6,7 @@ import { getStandings } from "@/lib/standings";
 import { RaceBoard, type RaceRow } from "@/components/RaceBoard";
 import { contestName, dayOfSeason, seasonForDay, seasonLadder, seasonLength } from "@/lib/contest";
 import { contestTracks, rulesOf } from "@/lib/goal-points";
-import { moneyShort } from "@/app/_data/kitty";
+import { moneyShort } from "@/shared/kitty";
 import { GoalBoard } from "./GoalBoard";
 import styles from "./race.module.css";
 

@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { addSeason, updateSeasonRules, type SeasonFormState } from "./actions";
 import { CHECKIN_RHYTHMS, type ContestRules } from "@/lib/goal-points";
-import { moneyShort } from "@/app/_data/kitty";
+import { moneyShort } from "@/shared/kitty";
 import s from "../members/members.module.css";
 import g from "../../contest/goalboard.module.css";
 

@@ -6,6 +6,7 @@ import { rankDeltas } from "@shared/stats";
 import { ContestShell } from "@/components/ContestShell";
 import { Banner, Body, Card, Chip, Empty, Kpi, Loading, Row } from "@/components/ui";
 import * as data from "@/data";
+import { useMoney } from "@/lib/forum";
 import { ago, short } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { publishWidget } from "@/lib/widget";
@@ -17,6 +18,8 @@ export default function RacePage() {
 }
 
 function Race() {
+  const money = useMoney();
+  const m = (millions: number) => money.short(millions * 1_000_000);
   const { data: d, error, loading } = useLoad(async () => {
     const [me, standings, goals, snap, whoop] = await Promise.all([
       data.uid(),
@@ -48,7 +51,7 @@ function Race() {
     <>
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Kpi value={`${dayOfContest()}/${CONTEST_DAYS}`} label="Day" />
-        <Kpi value={`${pot}M`} label="Penalties so far" tone={color.amber} />
+        <Kpi value={m(pot)} label="Penalties so far" tone={color.amber} />
         <Kpi value={scored.length ? one(avg) : "—"} label="Group avg" tone={scored.length ? scoreColor(avg) : color.ink} />
       </View>
 
@@ -102,13 +105,13 @@ function Race() {
               </View>
               <View style={{ alignItems: "flex-end", width: 50 }}>
                 <Text style={[st.score, { color: c }]}>{r.contest_days ? one(r.contest_avg) : "—"}</Text>
-                <Text style={[st.owes, { color: owes === 0 ? color.amber : color.red }]}>{owes === 0 ? "0" : `${owes}M`}</Text>
+                <Text style={[st.owes, { color: owes === 0 ? color.amber : color.red }]}>{owes === 0 ? "0" : m(owes)}</Text>
               </View>
             </Pressable>
           );
         })}
         <Body muted style={{ fontSize: fs.xs }}>
-          {FORMULA}. 1st pays 0, then 2M–5M VND.
+          {FORMULA}. 1st pays 0, then {m(PLACEMENT_PENALTIES[1])}–{money.coded(PLACEMENT_PENALTIES[PLACEMENT_PENALTIES.length - 1] * 1_000_000)}.
         </Body>
       </Card>
 

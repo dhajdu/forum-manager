@@ -5,6 +5,7 @@ import { rankDeltas } from "@shared/stats";
 import { ContestShell } from "@/components/ContestShell";
 import { Banner, Big, Button, Card, Chip, Eyebrow, Loading } from "@/components/ui";
 import * as data from "@/data";
+import { useMoney } from "@/lib/forum";
 import { useLoad } from "@/lib/useLoad";
 import { color, fs } from "@/theme/tokens";
 
@@ -19,6 +20,7 @@ export default function ReportPage() {
 }
 
 function Report({ month }: { month: string }) {
+  const money = useMoney();
   const { data: d, error, loading } = useLoad(async () => {
     const [standings, goals, snap] = await Promise.all([data.standings(), data.goalSummaries(), data.snapshotOnOrAfter(`${month}-01`)]);
     const rows = ranked(standings);
@@ -67,7 +69,7 @@ function Report({ month }: { month: string }) {
               </View>
               <Text style={{ color: color.ink, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{r.contest_avg > 0 ? one(r.contest_avg) : "—"}</Text>
               <Text style={{ width: 44, textAlign: "right", fontSize: fs.sm, color: (dl ?? 0) > 0 ? color.blue : (dl ?? 0) < 0 ? color.red : color.muted }}>{delta(dl)}</Text>
-              <Text style={{ width: 34, textAlign: "right", fontWeight: "800", color: owes === 0 ? color.amber : color.red }}>{owes === 0 ? "0" : `${owes}M`}</Text>
+              <Text style={{ width: 34, textAlign: "right", fontWeight: "800", color: owes === 0 ? color.amber : color.red }}>{owes === 0 ? "0" : money.short(owes * 1_000_000)}</Text>
             </View>
           );
         })}

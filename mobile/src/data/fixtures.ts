@@ -4,6 +4,7 @@
 // No real agenda content lives here; text is placeholder only.
 import type { GoalStatus } from "@shared/database.types";
 import type { ForumProfile, LibraryDoc, Meeting, MeetingDoc, Season } from "@shared/forum";
+import type { ForumSettings } from "@shared/forum-settings";
 import type {
   ChatMessage,
   ForumMessage,
@@ -137,7 +138,7 @@ const GOALS: Record<string, Goal> = {
   [ME_FOUNDING]: goal(ME_FOUNDING, "Close 3 enterprise deals by 31 Dec", "on_track", 70, "Rider C"),
   [ME_MEMBER]: goal(ME_MEMBER, "Launch the new product line by 15 Dec", "at_risk", 45, "Mateo Reyes"),
   "u-a": goal("u-a", "Hire a head of sales", "hit", 100, "Rider D"),
-  "u-c": goal("u-c", "Reach 2B VND monthly revenue", "on_track", 80, "Rider A"),
+  "u-c": goal("u-c", "Reach $2M monthly revenue", "on_track", 80, "Rider A"),
   "u-d": goal("u-d", "Open the second store", "behind", 30, "Hana Sato"),
 };
 
@@ -311,6 +312,20 @@ export const fixtures: Record<Persona, FixtureSet> = {
     chat: [],
     forumChat: [],
   },
+};
+
+/** The demo forum's forum_settings row (migration 0033), the same for every persona. */
+export const forumSettings: ForumSettings = {
+  name: "The Night Owls Forum",
+  shortName: "Night Owls",
+  organisation: "EO",
+  currency: "USD",
+  duesPerForum: 100,
+  timeZone: "America/New_York",
+  siteUrl: "https://forum.example.com",
+  whoopEnabled: true,
+  coaches: {},
+  rosterNames: {},
 };
 
 export const goalSummaries = (set: FixtureSet): GoalSummary[] =>

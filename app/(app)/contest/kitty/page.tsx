@@ -4,7 +4,7 @@ import { coachNameFor } from "@/lib/roster";
 import type { GoalStatus } from "@/lib/database.types";
 import { getForumContext } from "@/app/_data/context";
 import { listSeasons } from "@/app/_data/forum";
-import { moneyShort } from "@/app/_data/kitty";
+import { moneyShort } from "@/shared/kitty";
 import { seasonForDay } from "@/lib/contest";
 
 const ordinal = (n: number) => ["1st", "2nd", "3rd", "4th", "5th"][n - 1] ?? `${n}th`;

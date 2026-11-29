@@ -5,7 +5,7 @@ import { buildReport } from "@/lib/report";
 import type { GoalStatus } from "@/lib/database.types";
 import { getSessionUser } from "@/lib/supabase/session";
 import { getForumSettings } from "@/lib/forum-settings";
-import { moneyShort } from "@/app/_data/kitty";
+import { moneyShort } from "@/shared/kitty";
 
 const STATUS_LABEL: Record<GoalStatus, string> = {
   on_track: "on track",

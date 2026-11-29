@@ -4,7 +4,7 @@ import { isAuthorizedCron } from "@/lib/cron";
 import { sendEmail } from "@/lib/notify";
 import { buildReport } from "@/lib/report";
 import { contestName, hasContest, seasonForDay } from "@/lib/contest";
-import { moneyShort } from "@/app/_data/kitty";
+import { moneyShort } from "@/shared/kitty";
 import { groupScope, loadAccess, seasonAudience } from "@/lib/access";
 import { getForumSettings } from "@/lib/forum-settings";
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { STALE_DAYS, type Standing } from "@/lib/standings";
-import { moneyShort } from "@/app/_data/kitty";
+import { moneyShort } from "@/shared/kitty";
 import type { GoalStatus } from "@/lib/database.types";
 import styles from "./RaceBoard.module.css";
 
