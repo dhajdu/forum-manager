@@ -1,14 +1,9 @@
-// Contest rules for display, shared by mobile/ (and website/ once it moves).
-// Mirrors lib/contest.ts and lib/standings.ts. Scores are computed server-side;
-// this only ranks and labels them.
+// Contest helpers shared by the website (lib/contest.ts re-exports the season part) and mobile/.
+// Seasons live in the seasons table: dates, and since 0034 the contest rules (name, scoring,
+// check-in rhythm, points, stakes), read with rulesOf (shared/goal-points.ts). The WHOOP race's
+// scores are computed server-side; this only ranks and labels them.
+import { rulesOf, type SeasonRuleColumns } from "./goal-points";
 
-export const CONTEST_START_DAY = "2026-09-23";
-export const CONTEST_END_DAY = "2026-12-22";
-export const CONTEST_DAYS = 91;
-/** Placement penalties in VND millions: 1st pays 0, then 2M..5M. */
-export const PLACEMENT_PENALTIES = [0, 2, 3, 4, 5];
-export const MISSED_GOAL_PENALTY = 5;
-export const COACH_SHARE_PENALTY = 5;
 export const STALE_DAYS = 7;
 export const STRAIN_MAX = 21;
 export const FORMULA = "Day score = (Recovery % + Sleep % + Strain ÷ 21 × 100) ÷ 3";
@@ -25,15 +20,63 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 }
 
-/** 1-based day of the contest, clamped to 0..CONTEST_DAYS. */
-export function dayOfContest(day = today()): number {
-  return Math.max(0, Math.min(CONTEST_DAYS, daysBetween(CONTEST_START_DAY, day) + 1));
+// ── Seasons ─────────────────────────────────────────────
+export type ContestSeason = SeasonRuleColumns & {
+  id: string;
+  slug: string;
+  name: string;
+  starts_on: string; // YYYY-MM-DD
+  ends_on: string;
+  metric?: string | null;
+};
+
+/** The season a day belongs to: the latest one that had started (same as public.season_of). */
+export function seasonForDay<T extends Pick<ContestSeason, "starts_on">>(seasons: T[], day = today()): T | null {
+  let best: T | null = null;
+  for (const s of seasons) if (s.starts_on <= day && (!best || s.starts_on > best.starts_on)) best = s;
+  return best;
 }
 
-export function placementPenalty(rankIndex: number): number {
-  return PLACEMENT_PENALTIES[Math.min(rankIndex, PLACEMENT_PENALTIES.length - 1)];
+/** The season to lock goals into: the newest one, started or not (e.g. Q1 2027 during December). */
+export function newestSeason<T extends Pick<ContestSeason, "starts_on">>(seasons: T[]): T | null {
+  return seasons.reduce<T | null>((a, s) => (!a || s.starts_on > a.starts_on ? s : a), null);
 }
 
+export function seasonLength(s: Pick<ContestSeason, "starts_on" | "ends_on">): number {
+  return daysBetween(s.starts_on, s.ends_on) + 1;
+}
+
+/** 1-based day of the season, clamped to 0..length. `now` is a Date (its UTC day) or a YYYY-MM-DD day. */
+export function dayOfSeason(s: Pick<ContestSeason, "starts_on" | "ends_on">, now: Date | string = new Date()): number {
+  const day = daysBetween(s.starts_on, typeof now === "string" ? now : today(now)) + 1;
+  return Math.max(0, Math.min(seasonLength(s), day));
+}
+
+export function seasonPhase(s: Pick<ContestSeason, "starts_on" | "ends_on">, now = new Date()): "upcoming" | "running" | "over" {
+  const t = today(now);
+  return t < s.starts_on ? "upcoming" : t > s.ends_on ? "over" : "running";
+}
+
+/** Placement stakes (whole units of the forum's currency) for the season, from its ladder. */
+export function seasonLadder(s: Pick<ContestSeason, "ladder"> | null): number[] {
+  return rulesOf(s).ladder;
+}
+
+/** Whether the season has a contest: the forum picked its scoring. A season has none until then. */
+export function hasContest(s: Pick<ContestSeason, "scoring"> | null): boolean {
+  return rulesOf(s).scoring != null;
+}
+
+/** Placement stake for a 0-based rank, in whole units. 0 without a ladder. */
+export function seasonPenalty(s: Pick<ContestSeason, "ladder"> | null, rankIndex: number): number {
+  const ladder = seasonLadder(s);
+  return ladder.length ? ladder[Math.min(rankIndex, ladder.length - 1)] : 0;
+}
+
+/** The contest's name: the season's own, else "<season> contest". */
+export const contestName = (s: Pick<ContestSeason, "name" | "contest_name">) => s.contest_name?.trim() || `${s.name} contest`;
+
+// ── The WHOOP race ──────────────────────────────────────
 export function isStale(lastDataDay: string | null, day = today()): boolean {
   return !lastDataDay || lastDataDay < addDays(day, -STALE_DAYS);
 }

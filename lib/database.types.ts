@@ -7,6 +7,7 @@
 // - function arguments that accept null (Postgres has no way to declare it)
 // Add to the override only when the generator is provably wrong; never copy tables here.
 import type { Database as Generated, Json } from "@/lib/database.generated";
+import type { ContestScoring } from "@/shared/goal-points";
 
 export type { Json };
 
@@ -18,7 +19,7 @@ export type MeetingKind = "forum" | "away" | "retreat" | "kickoff" | "social";
 export type MeetingStatus = "planned" | "held";
 export type LibraryAudience = "all" | "founding";
 export type PushPlatform = "ios" | "android";
-export type ContestScoring = "goals" | "whoop" | "both";
+export type { ContestScoring };
 
 type G = Generated["public"];
 type T = G["Tables"];

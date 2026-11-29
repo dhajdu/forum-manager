@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
-import { addDays, one, placementPenalty, ranked, today } from "@shared/contest";
+import { addDays, one, ranked, today } from "@shared/contest";
+import { ladderStake, type ContestRules } from "@shared/goal-points";
 import { rankDeltas } from "@shared/stats";
 import { ContestShell } from "@/components/ContestShell";
 import { Banner, Big, Button, Card, Chip, Eyebrow, Loading } from "@/components/ui";
@@ -16,10 +17,10 @@ const delta = (d: number | undefined) => (d == null ? "—" : d > 0 ? `▲ +${d}
 // /contest/report/2026-11 — the monthly report: movers since the month began and a per-rider recap.
 export default function ReportPage() {
   const { month } = useLocalSearchParams<{ month: string }>();
-  return <ContestShell>{() => <Report month={/^\d{4}-\d{2}$/.test(month) ? month : today().slice(0, 7)} />}</ContestShell>;
+  return <ContestShell>{(c) => <Report month={/^\d{4}-\d{2}$/.test(month) ? month : today().slice(0, 7)} rules={c.rules} />}</ContestShell>;
 }
 
-function Report({ month }: { month: string }) {
+function Report({ month, rules }: { month: string; rules: ContestRules }) {
   const money = useMoney();
   const { data: d, error, loading } = useLoad(async () => {
     const [standings, goals, snap] = await Promise.all([data.standings(), data.goalSummaries(), data.snapshotOnOrAfter(`${month}-01`)]);
@@ -58,7 +59,7 @@ function Report({ month }: { month: string }) {
       </View>
       <Card title="Per-rider recap">
         {d.rows.map((r, i) => {
-          const owes = placementPenalty(i);
+          const owes = ladderStake(rules, i);
           const dl = d.deltas[r.user_id];
           return (
             <View key={r.user_id} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 }} accessible>
@@ -69,7 +70,7 @@ function Report({ month }: { month: string }) {
               </View>
               <Text style={{ color: color.ink, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{r.contest_avg > 0 ? one(r.contest_avg) : "—"}</Text>
               <Text style={{ width: 44, textAlign: "right", fontSize: fs.sm, color: (dl ?? 0) > 0 ? color.blue : (dl ?? 0) < 0 ? color.red : color.muted }}>{delta(dl)}</Text>
-              <Text style={{ width: 34, textAlign: "right", fontWeight: "800", color: owes === 0 ? color.amber : color.red }}>{owes === 0 ? "0" : money.short(owes * 1_000_000)}</Text>
+              <Text style={{ width: 34, textAlign: "right", fontWeight: "800", color: owes === 0 ? color.amber : color.red }}>{owes === 0 ? "0" : money.short(owes)}</Text>
             </View>
           );
         })}

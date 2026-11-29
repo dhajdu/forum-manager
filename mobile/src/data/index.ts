@@ -12,8 +12,9 @@
 // Rule: no function here filters by join date, season or audience. The database does that.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { File } from "expo-file-system";
-import type { ForumProfile, LibraryDoc, Meeting, MeetingDoc, Season } from "@shared/forum";
-import { today } from "@shared/contest";
+import type { ForumProfile, LibraryDoc, Meeting, MeetingDoc } from "@shared/forum";
+import { today, type ContestSeason } from "@shared/contest";
+import { SEASON_RULE_COLUMNS } from "@shared/goal-points";
 import { api, ApiError } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { goalSummaries as fixtureGoalSummaries } from "./fixtures";
@@ -118,10 +119,15 @@ export function libraryDoc(slug: string): Promise<LibraryDoc | null> {
   );
 }
 
-/** Seasons the member may see, newest first. Empty for members who joined after them. */
-export function seasons(): Promise<Season[]> {
+/** Seasons the member may see, newest first, with their contest rules (0034). Empty for members who joined after them. */
+export function seasons(): Promise<ContestSeason[]> {
+  // The rule columns aren't in shared/database.generated.ts yet, so this read is untyped.
   return forum(
-    () => supabase.from("seasons").select("id, slug, name, starts_on, ends_on, metric").order("starts_on", { ascending: false }),
+    () =>
+      (supabase as unknown as SupabaseClient)
+        .from("seasons")
+        .select(`id, slug, name, starts_on, ends_on, metric, ${SEASON_RULE_COLUMNS}`)
+        .order("starts_on", { ascending: false }),
     () => fx().seasons,
   );
 }

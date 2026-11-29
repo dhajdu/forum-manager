@@ -3,7 +3,8 @@
 // The app never filters these itself: a persona's set is already "the server's answer".
 // No real agenda content lives here; text is placeholder only.
 import type { GoalStatus } from "@shared/database.types";
-import type { ForumProfile, LibraryDoc, Meeting, MeetingDoc, Season } from "@shared/forum";
+import type { ContestSeason } from "@shared/contest";
+import type { ForumProfile, LibraryDoc, Meeting, MeetingDoc } from "@shared/forum";
 import type { ForumSettings } from "@shared/forum-settings";
 import type {
   ChatMessage,
@@ -96,7 +97,28 @@ const LIBRARY: LibraryDoc[] = [
   doc("l3", "expense-sheet", "Expense Sheet", "founding", 3, "Sample text. Founding members only."),
 ];
 
-const Q4: Season = { id: "s-2026-q4", slug: "2026-q4", name: "Q4 2026", starts_on: "2026-10-01", ends_on: "2026-12-31", metric: "avg day score" };
+// Our Forum's seasons as production holds them (migrations 0012, 0022 and 0034): Q4 2026
+// runs the WHOOP race with its stakes in whole VND; Q1 2027 has no contest picked yet.
+const Q4: ContestSeason = {
+  id: "s-2026-q4",
+  slug: "2026-q4",
+  name: "Q4 2026",
+  starts_on: "2026-09-23",
+  ends_on: "2026-12-22",
+  metric: "whoop_score",
+  contest_name: "Race to the retreat",
+  scoring: "whoop",
+  checkin_days: 7,
+  points_checkin: 10,
+  points_progress: 50,
+  points_streak: 10,
+  points_goal: 100,
+  missed_checkin_fine: null,
+  missed_goal_fine: 200,
+  coach_share_fine: 200,
+  ladder: [0, 50, 100, 150, 200],
+};
+const Q1: ContestSeason = { id: "s-2027-q1", slug: "2027-q1", name: "Q1 2027", starts_on: "2027-01-01", ends_on: "2027-03-31", metric: null, scoring: null, ladder: null };
 
 const ME_FOUNDING = "u-mateo";
 const ME_MEMBER = "u-member";
@@ -217,7 +239,7 @@ export type FixtureSet = {
   meetings: Meeting[];
   docs: Record<string, MeetingDoc>;
   library: LibraryDoc[];
-  seasons: Season[];
+  seasons: ContestSeason[]; // newest first
   standings: Standing[];
   goals: Record<string, Goal>;
   personal: PersonalGoal[];
@@ -266,7 +288,7 @@ export const fixtures: Record<Persona, FixtureSet> = {
     meetings: ALL_MEETINGS,
     docs: docsFor(ALL_MEETINGS),
     library: LIBRARY,
-    seasons: [Q4],
+    seasons: [Q1, Q4],
     ...contest,
     personal: [
       { id: "p1", title: "Read 12 books", unit: "books", target_value: 12, current_value: 9 },
@@ -284,7 +306,7 @@ export const fixtures: Record<Persona, FixtureSet> = {
     meetings: from("2026-07-28"),
     docs: docsFor(from("2026-07-28")),
     library: LIBRARY.filter((d) => d.audience === "all"),
-    seasons: [Q4],
+    seasons: [Q1, Q4],
     ...contest,
     personal: [],
     journal: null,
@@ -299,7 +321,7 @@ export const fixtures: Record<Persona, FixtureSet> = {
     meetings: from("2026-12-23"),
     docs: {},
     library: LIBRARY.filter((d) => d.audience === "all"),
-    seasons: [],
+    seasons: [Q1], // joined after Q4 2026 began; Q1 2027 is hers
     standings: [],
     goals: {},
     personal: [],

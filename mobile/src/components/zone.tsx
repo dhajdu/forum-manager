@@ -3,12 +3,12 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import type { GoalStatus } from "@shared/database.types";
-import { one, ordinal, ranked, scoreColor } from "@shared/contest";
+import { one, ordinal, ranked, scoreColor, seasonForDay } from "@shared/contest";
 import { contestStrip, currentStreak, latestDay, monthly, trends, type Cell, type TrendMode } from "@shared/stats";
 import { MonthBars, Spark, Strip } from "@/components/charts";
 import { Banner, Bar, Big, Body, Button, Card, Chip, Empty, Eyebrow, Field, Loading, Row, Seg } from "@/components/ui";
 import * as data from "@/data";
-import { short } from "@/lib/format";
+import { forumToday, short } from "@/lib/format";
 import { useLoad } from "@/lib/useLoad";
 import { color, fs, goalColor, goalLabel, radius } from "@/theme/tokens";
 
@@ -18,15 +18,16 @@ export function MyZone() {
   const { upload } = useLocalSearchParams<{ upload?: string }>();
   const { data: d, error, loading, reload } = useLoad(async () => {
     const me = await data.uid();
-    const [standings, days, analysis] = await Promise.all([data.standings(), data.daysOf(me), data.latestAnalysis()]);
+    const [standings, days, analysis, seasons] = await Promise.all([data.standings(), data.daysOf(me), data.latestAnalysis(), data.seasons()]);
     const rows = ranked(standings);
     const rank = rows.findIndex((r) => r.user_id === me);
-    return { me, rows, rank, mine: rank >= 0 ? rows[rank] : null, days, analysis };
+    const start = seasonForDay(seasons, forumToday())?.starts_on ?? forumToday();
+    return { me, rows, rank, mine: rank >= 0 ? rows[rank] : null, days, analysis, start };
   });
 
   if (loading && !d) return <Loading />;
   if (error || !d) return <Banner tone={color.red}>{error ?? "Nothing to show."}</Banner>;
-  const { rows, rank, mine, days, analysis } = d;
+  const { rows, rank, mine, days, analysis, start } = d;
   const scored = days.filter((x) => x.score != null);
   const allAvg = scored.length ? scored.reduce((a, x) => a + x.score!, 0) / scored.length : null;
 
@@ -47,7 +48,7 @@ export function MyZone() {
       {upload ? <UploadCard onDone={reload} /> : null}
       <GoalCard />
       <LatestDay days={days} />
-      <Progress days={days} />
+      <Progress days={days} start={start} />
       <Trends days={days} />
       <Card title="Monthly averages">
         {monthly(days).length ? <MonthBars months={monthly(days)} /> : <Body muted>No scored days yet. Upload your WHOOP export.</Body>}
@@ -217,8 +218,9 @@ export function LatestDay({ days }: { days: data.WhoopDay[] }) {
   );
 }
 
-export function Progress({ days }: { days: data.WhoopDay[] }) {
-  const cells = contestStrip(days);
+/** `start`: the first day of today's season (the website's biometrics strip starts there too). */
+export function Progress({ days, start }: { days: data.WhoopDay[]; start: string }) {
+  const cells = contestStrip(days, start);
   const [picked, setPicked] = useState<Cell | null>(null);
   const scoredN = cells.filter((c) => c.state === "scored").length;
   const missedN = cells.filter((c) => c.state === "missed").length;

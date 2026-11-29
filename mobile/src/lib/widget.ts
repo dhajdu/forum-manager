@@ -2,7 +2,7 @@
 // from the shared App Group. Needs the native ExtensionStorage module, which exists only in an
 // EAS build with the widget target: in Expo Go and on web this is a no-op.
 import { Platform } from "react-native";
-import { dayOfContest, ranked } from "@shared/contest";
+import { ranked } from "@shared/contest";
 import type { Standing } from "@/data/types";
 
 export const APP_GROUP = "group.com.example.forummanager";
@@ -25,7 +25,7 @@ function getStorage(): Storage | null {
 }
 
 /** Same fields as ios/Shared/WidgetSnapshot.swift; `updated` is ISO 8601. Race data only, never forum content. */
-export function publishWidget(rows: Standing[], me: string): void {
+export function publishWidget(rows: Standing[], me: string, contestDay: number): void {
   const s = getStorage();
   if (!s) return;
   const list = ranked(rows);
@@ -35,7 +35,7 @@ export function publishWidget(rows: Standing[], me: string): void {
     riders: list.length,
     myAvg: i >= 0 ? list[i].contest_avg : null,
     top: list.slice(0, 3).map((r) => ({ name: r.user_id === me ? "You" : r.full_name.split(" ")[0], avg: r.contest_days ? r.contest_avg : null, isMe: r.user_id === me })),
-    contestDay: dayOfContest(),
+    contestDay,
     updated: new Date().toISOString(),
   };
   try {
